@@ -103,6 +103,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
         try { wm.addView(v, lp) } catch (e: Exception) { return }
         root = v
         barLp = lp
+        if (Prefs.color(ctx) == "rgb") RgbUi.attach(v)   // interface RGB : la barre tourne aussi
 
         // Vidéo en plein écran (YouTube…) : l'appli demande à masquer la barre d'état.
         // Android prévient toutes les fenêtres : on s'efface aussi, et on revient ensuite.
@@ -144,6 +145,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
 
     fun hide() {
         val v = root ?: return
+        RgbUi.detach(v)
         handler.removeCallbacks(poll)
         try { ctx.unregisterReceiver(receiver) } catch (_: Exception) { }
         listenSignal(false)

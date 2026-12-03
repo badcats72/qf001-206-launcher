@@ -140,12 +140,14 @@ object LedColor {
      */
     fun apply(ctx: Context, force: Boolean = false) {
         val mode = Prefs.ledMode(ctx)
-        if (mode != "rainbow") Rainbow.stop()
+        val rgbUi = Prefs.color(ctx) == "rgb"
+        // Animation : LED en arc-en-ciel, ou interface « RGB » (les deux restent synchronisées)
+        if (mode == "rainbow" || rgbUi) Rainbow.start(ctx) else Rainbow.stop()
         when (mode) {
-            "theme" -> forTheme(ctx)?.let { send(ctx, it) }
+            "theme" -> if (!rgbUi) forTheme(ctx)?.let { send(ctx, it) }   // interface RGB : l'animation s'en charge
             "custom" -> send(ctx, forHue(Prefs.ledCustomHue(ctx).toDouble()))
             "breath" -> send(ctx, defaultColor(ctx) ?: Color.RED, animated = true)
-            "rainbow" -> Rainbow.start(ctx)
+            "rainbow" -> { }
             else -> if (force) defaultColor(ctx)?.let { send(ctx, it) }
         }
     }
@@ -154,17 +156,24 @@ object LedColor {
     fun applyTheme(ctx: Context) = apply(ctx)
 
     /**
-     * Arc-en-ciel : le lanceur fait défiler les teintes sans éteindre les LED entre deux couleurs
-     * (le mode animé de l'autoradio, lui, fait une « respiration »). Tour complet en ~15 s.
+     * Arc-en-ciel : une teinte qui tourne (tour complet en ~15 s), partagée par
+     *  - les LED, en mode « RGB » (ou « Thème » avec l'interface RGB) : couleurs calibrées, sans extinction
+     *    (le mode animé de l'autoradio, lui, fait une « respiration ») ;
+     *  - l'interface « RGB » (voir RgbUi), qui fait tourner ses teintes au même rythme.
+     * Ne tourne que si l'un des deux est choisi : rien ne s'exécute sinon.
      */
     object Rainbow {
         private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        private var hue = 0.0
+        @Volatile var hue = 0.0
+            private set
         private var app: Context? = null
+        private val listeners = java.util.concurrent.CopyOnWriteArraySet<(Float) -> Unit>()
         private val step = object : Runnable {
             override fun run() {
                 val c = app ?: return
-                send(c, forHue(hue), trace = false)
+                val mode = Prefs.ledMode(c)
+                if (mode == "rainbow" || (mode == "theme" && Prefs.color(c) == "rgb")) send(c, forHue(hue), trace = false)
+                for (l in listeners) l(hue.toFloat())
                 hue = (hue + 3) % 360
                 handler.postDelayed(this, 125)
             }
@@ -176,6 +185,8 @@ object LedColor {
             handler.post(step)
         }
         fun stop() { app = null; handler.removeCallbacks(step) }
+        fun listen(l: (Float) -> Unit) = listeners.add(l)
+        fun unlisten(l: (Float) -> Unit) = listeners.remove(l)
     }
 }
 /** Test par ADB : am broadcast -n fr.auto.launcher206/.LedTest --ei color 0x00FF00 (DUMP requis). */

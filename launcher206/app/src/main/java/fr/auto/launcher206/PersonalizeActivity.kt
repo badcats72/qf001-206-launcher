@@ -92,14 +92,14 @@ class PersonalizeActivity : Activity() {
         // ---- LED des boutons de l'autoradio ----
         page.addView(section(tr("LED DES BOUTONS DE L'AUTORADIO", "HEAD UNIT BUTTON LEDS")))
         val ledMode = Prefs.ledMode(this)
-        val isRgb = ledMode == "rainbow" || ledMode == "breath"
         page.addView(choiceRow(listOf(
             tr("Défaut", "Default") to "default",
             tr("Thème", "Theme") to "theme",
             tr("Perso", "Custom") to "custom",
-            "RGB" to "rgb",
-        ), if (isRgb) "rgb" else ledMode) { m ->
-            Prefs.setLedMode(this, if (m == "rgb") Prefs.prefs(this).getString("led_rgb_style", "rainbow")!! else m)
+            "RGB" to "rainbow",
+            tr("Respiration", "Breathing") to "breath",
+        ), ledMode) { m ->
+            Prefs.setLedMode(this, m)
             LedColor.apply(this, force = true)
         })
         page.addView(TextView(this).apply {
@@ -108,7 +108,8 @@ class PersonalizeActivity : Activity() {
                     "The LEDs take the interface colour (\"206 Orange\": the unit's own colour).")
                 ledMode == "custom" -> tr("Couleur des LED choisie à part, quelle que soit la couleur de l'interface.",
                     "LED colour chosen separately, whatever the interface colour.")
-                isRgb -> tr("Les LED changent de couleur en continu.", "The LEDs keep changing colour.")
+                ledMode == "rainbow" -> tr("Arc-en-ciel : les LED passent d'une couleur à l'autre en continu.", "Rainbow: the LEDs flow from one colour to the next.")
+                ledMode == "breath" -> tr("Respiration : effet de l'autoradio, chaque couleur s'allume puis s'éteint.", "Breathing: the unit's own effect, each colour fades in and out.")
                 else -> tr("Couleur réglée dans les Paramètres de l'autoradio.", "Colour set in the unit's settings.")
             }
             textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
@@ -146,14 +147,7 @@ class PersonalizeActivity : Activity() {
             row.addView(dot, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(14) })
             page.addView(row)
         }
-        // RGB : arc-en-ciel (le lanceur fait défiler les couleurs) ou respiration (mode de l'autoradio)
-        if (isRgb) {
-            page.addView(choiceRow(listOf(tr("Arc-en-ciel", "Rainbow") to "rainbow", tr("Respiration", "Breathing") to "breath"), ledMode) { st ->
-                Prefs.prefs(this).edit().putString("led_rgb_style", st).apply()
-                Prefs.setLedMode(this, st)
-                LedColor.apply(this, force = true)
-            }.apply { setPadding(0, dp(8), 0, 0) })
-        }
+
         // Ajustement fin : les LED ne rendent pas les couleurs comme l'écran
         if (Prefs.ledFollow(this) && cur != "206") {
             val adjRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
@@ -273,7 +267,12 @@ class PersonalizeActivity : Activity() {
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(dp(6), 0, dp(6), 0)
         addView(View(context).apply {
-            background = circle(Palette.color(this@PersonalizeActivity, R.color.accent, key), selected)
+            background = if (key == "rgb") GradientDrawable().apply {   // pastille arc-en-ciel
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.SWEEP_GRADIENT
+                colors = IntArray(7) { Color.HSVToColor(floatArrayOf(it * 60f, 0.9f, 1f)) }
+                if (selected) setStroke(dp(3), Color.WHITE)
+            } else circle(Palette.color(this@PersonalizeActivity, R.color.accent, key), selected)
         }, LinearLayout.LayoutParams(dp(44), dp(44)))
         addView(TextView(context).apply {
             text = name; textSize = 12f; gravity = Gravity.CENTER

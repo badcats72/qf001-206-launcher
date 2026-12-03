@@ -12,8 +12,8 @@ android {
         // 28 : sur Android 10, une appli ciblant une version plus récente n'a plus le droit
         // d'allumer / éteindre le Wi-Fi (bouton Wi-Fi de la barre). Appli perso installée par ADB.
         targetSdk = 28
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     buildTypes {

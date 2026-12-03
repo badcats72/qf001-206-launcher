@@ -24,10 +24,11 @@ object Palette {
         tr("Violet", "Purple") to "violet",    // violet pur (le 270° habituel paraît mauve)
         tr("Rose", "Pink") to "h33",
         tr("Blanc", "White") to "white",
+        "RGB" to "rgb",                         // arc-en-ciel animé, synchronisé avec les LED (voir RgbUi)
     )
 
     /** Teintes « pures » (saturation 100 %) : le rendu habituel paraît orange / mauve sur l'écran. */
-    val PURE = mapOf("red" to 0f, "violet" to 280f)
+    val PURE = mapOf("red" to 0f, "violet" to 280f, "rgb" to 0f)   // « rgb » : rouge pur, que RgbUi fait tourner
 
     // saturation, luminosité, opacité de chaque rôle (tirées de l'orange 206)
     private val ROLES = mapOf(
@@ -72,7 +73,7 @@ object Palette {
     fun themeRes(ctx: Context): Int = when (val k = Prefs.color(ctx)) {
         "206" -> R.style.AppTheme
         "white" -> R.style.Accent_White
-        "red" -> R.style.Accent_Red
+        "red", "rgb" -> R.style.Accent_Red
         "violet" -> R.style.Accent_Violet
         else -> ctx.resources.getIdentifier("Accent.H%02d".format(k.removePrefix("h").toIntOrNull() ?: 1),
             "style", ctx.packageName).takeIf { it != 0 } ?: R.style.AppTheme
@@ -82,7 +83,7 @@ object Palette {
     fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx)
 
     /** À appeler au début de onCreate, avant setContentView (couleur et langue). */
-    fun applyTheme(a: Activity) { Lang.init(a); a.setTheme(themeRes(a)) }
+    fun applyTheme(a: Activity) { Lang.init(a); RgbUi.install(a.application); a.setTheme(themeRes(a)) }
 }
 
 /** Couleur de l'interface qui suit la teinte choisie (les autres couleurs sont inchangées). */
