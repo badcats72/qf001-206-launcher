@@ -54,7 +54,7 @@ Other QF001 units should behave the same, but are not tested. If you try one, pl
 
 ## What you need
 
-- A Windows PC with PowerShell, the [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (ADB) in `%LOCALAPPDATA%\Android\platform-tools`, and a JDK 17 or newer to build the app.
+- A Windows PC with PowerShell, the [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (ADB) in `%LOCALAPPDATA%\Android\platform-tools`. A JDK 17 or newer only if you build the app yourself.
 - The unit and the PC on the **same Wi-Fi network**.
 
 ### Turning on ADB over Wi-Fi on a QF001 unit
@@ -70,15 +70,19 @@ ADB over Wi-Fi survives the unit's sleep (ignition off), but not a full reboot.
 
 ## Install
 
-From the `autoradio` folder:
+[Download from the Releases](../../releases/latest) the APK (`206-launcher-v1.0.apk`) and the scripts (`206-launcher-scripts-v1.0.zip`), unzip the scripts, put the APK next to them, then:
 
 ```powershell
-.\connecter.ps1 -Ip 192.168.x.x      # the unit's IP address
-.\audit.ps1                          # read-only: what is on the unit
-.\sauvegarde.ps1                     # DO THIS FIRST: backs up the unit's settings
-.\deployer.ps1 -Freeform             # builds, installs, grants permissions, sets as home (then reboots)
-.\boutons.ps1                        # optional: reassigns BAND / MODE / CALL
+.\connecter.ps1 -Ip 192.168.x.x                   # the unit's IP address
+.\audit.ps1                                       # read-only: what is on the unit
+.\sauvegarde.ps1                                  # DO THIS FIRST: backs up the unit's settings
+.\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
+.\boutons.ps1                                     # optional: reassigns BAND / MODE / CALL
 ```
+
+The APK alone is not enough: installed by hand, the launcher works, but without the permissions only ADB can grant (buttons, GPS reset, its own status bar after a reboot), without the GPS button and without Waze in its frame. The scripts do that part.
+
+To build it yourself instead (JDK 17+), run `.\deployer.ps1 -Freeform` from a clone of this repository: it compiles `launcher206` first.
 
 To undo everything: `.\restaurer.ps1 -Dossier .\sauvegarde_YYYYMMDD_HHMMSS`. It re-enables the apps, and puts back the stock launcher, navigation app, screen density, animations and buttons.
 

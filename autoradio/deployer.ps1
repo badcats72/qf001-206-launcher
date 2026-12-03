@@ -4,14 +4,15 @@
 #   .\deployer.ps1                 compile + installe + autorisations + définit comme écran d'accueil
 #   .\deployer.ps1 -Freeform       active en plus les fenêtres libres (Waze dans son cadre) puis redémarre
 #   .\deployer.ps1 -SansCompiler   réinstalle l'APK déjà compilé
-param([switch]$Freeform, [switch]$SansCompiler, [switch]$PasAccueil)
+#   .\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   installe l'APK téléchargé (Releases), sans compiler
+param([switch]$Freeform, [switch]$SansCompiler, [switch]$PasAccueil, [string]$Apk)
 . "$PSScriptRoot\commun.ps1"
 $s = Get-AutoradioSerial
 $pkg = "fr.auto.launcher206"
 $proj = Join-Path $PSScriptRoot "..\launcher206"
-$apk = Join-Path $proj "app\build\outputs\apk\debug\app-debug.apk"
+$apk = if ($Apk) { (Resolve-Path $Apk).Path } else { Join-Path $proj "app\build\outputs\apk\debug\app-debug.apk" }
 
-if (-not $SansCompiler) {
+if (-not $SansCompiler -and -not $Apk) {
     Write-Host "Compilation..."
     $env:JAVA_HOME = "$env:LOCALAPPDATA\Android\jdk"
     Push-Location $proj
