@@ -1,0 +1,259 @@
+package fr.auto.launcher206
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+
+/**
+ * Menu Personnaliser (ouvert en touchant la silhouette de l'écran conso) :
+ * couleur, silhouette, heure, appli de navigation, lecteur de musique.
+ */
+class PersonalizeActivity : Activity() {
+
+    private fun dp(v: Int) =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        Palette.applyTheme(this)
+        super.onCreate(savedInstanceState)
+
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(6), dp(14), dp(20))
+        }
+        // En-tête
+        val bar = FrameLayout(this)
+        bar.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.ic_back)
+            imageTintList = themedList(R.color.accent)
+            background = getDrawable(R.drawable.bg_button)
+            setOnClickListener { finish() }
+        }, FrameLayout.LayoutParams(dp(64), dp(54), Gravity.START or Gravity.CENTER_VERTICAL))
+        bar.addView(TextView(this).apply {
+            text = "PERSONNALISER"
+            Fonts.asLabel(this, 16f)
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        page.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(66)))
+
+        // ---- Couleur ----
+        page.addView(section("COULEUR"))
+        val swatches = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val cur = Prefs.color(this)
+        for ((name, key) in Palette.PRESETS) swatches.addView(swatch(name, key, key == cur))
+        page.addView(HorizontalScrollView(this).apply { addView(swatches); isHorizontalScrollBarEnabled = false })
+
+        val freeRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
+        freeRow.addView(TextView(this).apply {
+            text = "COULEUR LIBRE"
+            Fonts.asLabel(this, 11f, themed(R.color.text_dim))
+        }, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
+        val preview = View(this)
+        val seek = SeekBar(this).apply {
+            max = 35
+            progress = if (cur.startsWith("h")) cur.removePrefix("h").toIntOrNull() ?: 1 else 1   // 1 ≈ orange
+            // Barre arc-en-ciel : chaque position = une teinte
+            progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 0.88f, 1f)) }).apply { cornerRadius = dp(6).toFloat() }
+            thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                    preview.background = circle(Palette.color(this@PersonalizeActivity, R.color.accent, "h$p"), false)
+                }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) = choose("h${s.progress}")
+            })
+        }
+        preview.background = circle(Palette.color(this, R.color.accent, "h${seek.progress}"), false)
+        freeRow.addView(seek, LinearLayout.LayoutParams(0, dp(40), 1f))
+        freeRow.addView(preview, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(14) })
+        page.addView(freeRow)
+
+        // ---- LED des boutons de l'autoradio ----
+        page.addView(section("LED DES BOUTONS DE L'AUTORADIO"))
+        page.addView(choiceRow(listOf("Couleur des Paramètres" to false, "Suivre la couleur de l'écran" to true), Prefs.ledFollow(this)) { follow ->
+            Prefs.setLedFollow(this, follow)
+            if (follow) LedColor.applyTheme(this)
+            else (Prefs.ledOriginal(this) ?: LedColor.factoryColor())?.let { LedColor.send(this, it) }   // ton réglage d'origine
+        })
+        page.addView(TextView(this).apply {
+            text = "« Orange 206 » garde la couleur LED réglée dans les Paramètres de l'autoradio."
+            textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
+        })
+        // Ajustement fin : les LED ne rendent pas les couleurs comme l'écran
+        if (Prefs.ledFollow(this) && cur != "206") {
+            val adjRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
+            adjRow.addView(TextView(this).apply {
+                text = "AJUSTER LES LED"
+                Fonts.asLabel(this, 11f, themed(R.color.text_dim))
+            }, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val adjValue = TextView(this).apply { textSize = 13f; setTextColor(themed(R.color.text)); gravity = Gravity.END }
+            var lastSend = 0L
+            val adj = SeekBar(this).apply {
+                max = 120
+                progress = LedColor.adjust(this@PersonalizeActivity, cur) + 60
+                adjValue.text = "%+d°".format(progress - 60)
+                // Fond : teintes LED de -60° à +60° autour de la couleur choisie
+                progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    IntArray(7) { Palette.color(this@PersonalizeActivity, R.color.accent,
+                        "h" + ((((cur.removePrefix("h").toIntOrNull() ?: 1) + (it - 3) * 2) % 36 + 36) % 36)) })
+                    .apply { cornerRadius = dp(6).toFloat() }
+                thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                        adjValue.text = "%+d°".format(p - 60)
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (user && now - lastSend > 150) {   // aperçu en direct sur les LED
+                            lastSend = now
+                            LedColor.send(this@PersonalizeActivity, LedColor.forKey(cur, p - 60))
+                        }
+                    }
+                    override fun onStartTrackingTouch(s: SeekBar) {}
+                    override fun onStopTrackingTouch(s: SeekBar) {
+                        LedColor.setAdjust(this@PersonalizeActivity, cur, s.progress - 60)
+                        LedColor.applyTheme(this@PersonalizeActivity)
+                    }
+                })
+            }
+            adjRow.addView(adj, LinearLayout.LayoutParams(0, dp(40), 1f))
+            adjRow.addView(adjValue, LinearLayout.LayoutParams(dp(60), ViewGroup.LayoutParams.WRAP_CONTENT))
+            page.addView(adjRow)
+        }
+
+        // ---- Silhouette ----
+        page.addView(section("SILHOUETTE"))
+        val models = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        for (m in CarModels.available(this)) {
+            val selected = m.key == Prefs.carModel(this)
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = getDrawable(if (selected) R.drawable.bg_field_active else R.drawable.bg_button)
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setOnClickListener {
+                    Prefs.setCarModel(this@PersonalizeActivity, m.key)
+                    CarModels.setCaption(this@PersonalizeActivity, m.caption)
+                    recreate()
+                }
+            }
+            box.addView(CarView(this).apply { model = m.key }, LinearLayout.LayoutParams(dp(150), dp(42)))
+            box.addView(TextView(this).apply {
+                text = m.label; gravity = Gravity.CENTER
+                Fonts.asLabel(this, 11f, themed(if (selected) R.color.accent else R.color.text_dim))
+                setPadding(0, dp(6), 0, 0)
+            })
+            models.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
+        }
+        page.addView(models)
+        page.addView(option("Texte sous la silhouette : ${CarModels.caption(this)}", false) { editCaption() }.apply {
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
+        })
+
+        // ---- Barre du haut ----
+        page.addView(section("BARRE DU HAUT"))
+        page.addView(choiceRow(listOf("Sans l'heure" to false, "Avec l'heure" to true), Prefs.showClock(this)) {
+            Prefs.setShowClock(this, it)
+        })
+
+        // ---- Navigation ----
+        page.addView(section("NAVIGATION (CADRE DE L'ACCUEIL ET BOUTON GPS)"))
+        val navs = listOf("Waze" to WAZE, "Google Maps" to GOOGLE_MAPS)
+            .filter { packageManager.getLaunchIntentForPackage(it.second) != null }
+        page.addView(choiceRow(navs, Prefs.navApp(this)) { Prefs.setNavApp(this, it) })
+
+        // ---- Musique ----
+        page.addView(section("BANDEAU MUSIQUE"))
+        page.addView(choiceRow(listOf("Spotify seulement" to false, "Tous les lecteurs" to true), Prefs.musicAny(this)) {
+            Prefs.setMusicAny(this, it)
+        })
+
+        val root = ScrollView(this).apply {
+            fitsSystemWindows = true
+            setBackgroundColor(getColor(R.color.bg))
+            addView(page)
+        }
+        setContentView(root)
+    }
+
+    private fun choose(colorKey: String) {
+        if (colorKey == Prefs.color(this)) return
+        Prefs.setColor(this, colorKey)
+        LedColor.applyTheme(this)   // LED des boutons, si l'option est active
+        recreate()   // la page se redessine dans la nouvelle couleur
+    }
+
+    private fun section(title: String) = TextView(this).apply {
+        text = title
+        Fonts.asLabel(this, 11f, themed(R.color.text_dim))
+        setPadding(0, dp(18), 0, dp(8))
+    }
+
+    private fun circle(color: Int, selected: Boolean) = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(color)
+        if (selected) setStroke(dp(3), Color.WHITE)
+    }
+
+    private fun swatch(name: String, key: String, selected: Boolean) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(6), 0, dp(6), 0)
+        addView(View(context).apply {
+            background = circle(Palette.color(this@PersonalizeActivity, R.color.accent, key), selected)
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        addView(TextView(context).apply {
+            text = name; textSize = 12f; gravity = Gravity.CENTER
+            setTextColor(themed(if (selected) R.color.text else R.color.text_dim))
+            setPadding(0, dp(4), 0, 0)
+        })
+        setOnClickListener { choose(key) }
+        layoutParams = LinearLayout.LayoutParams(dp(84), ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun option(label: String, selected: Boolean, onClick: () -> Unit) = TextView(this).apply {
+        text = label
+        textSize = 15f
+        gravity = Gravity.CENTER
+        setTextColor(if (selected) Color.BLACK else themed(R.color.text))
+        background = getDrawable(if (selected) R.drawable.bg_accent else R.drawable.bg_button)
+        setPadding(dp(18), 0, dp(18), 0)
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)).apply { marginEnd = dp(10) }
+    }
+
+    private fun <T> choiceRow(items: List<Pair<String, T>>, current: T, set: (T) -> Unit) =
+        LinearLayout(this).apply {
+            for ((label, value) in items) addView(option(label, value == current) { set(value); recreate() })
+        }
+
+    private fun editCaption() {
+        val input = EditText(this).apply {
+            setText(CarModels.caption(this@PersonalizeActivity))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setSelectAllOnFocus(true)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Texte sous la silhouette")
+            .setView(FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input) })
+            .setPositiveButton("OK") { _, _ ->
+                CarModels.setCaption(this, input.text.toString().trim().uppercase())
+                recreate()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+}

@@ -1,0 +1,31 @@
+# --- Données propres à MON autoradio (jamais publiées) ---
+autoradio/audit_*/
+autoradio/sauvegarde_*/
+*.SAUVEGARDE
+
+# --- Fichiers de travail ---
+Image/
+apercu/
+barre-overlay/
+.claude/
+/car_outline.png
+/dseg7.ttf
+/michroma.ttf
+
+# --- Compilation Android / Gradle ---
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+.idea/
+*.iml
+captures/
+
+# --- Système ---
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">206 Launcher</string>
+    <string name="a11y_label">206 Launcher – fermeture de Waze</string>
+    <string name="a11y_desc">Appuie automatiquement sur « Forcer l\'arrêt » dans les Paramètres quand tu touches le bouton « Fermer Waze » du lanceur. Ne fait rien le reste du temps.</string>
+    <string name="tap_waze">Toucher pour lancer Waze</string>
+    <string name="close_waze">FERMER WAZE</string>
+</resources>

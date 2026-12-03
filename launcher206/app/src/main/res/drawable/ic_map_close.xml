@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Carte pliée en trois volets -->
+    <path android:strokeColor="?attr/c_accent" android:strokeWidth="1.5" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M2,5.5 L8,3.5 L14,5.5 L20,3.5 L20,17.5 L14,19.5 L8,17.5 L2,19.5 Z"/>
+    <path android:strokeColor="?attr/c_accent" android:strokeWidth="1.2" android:fillColor="#00000000"
+        android:pathData="M8,3.5 L8,17.5 M14,5.5 L14,19.5"/>
+    <!-- Pastille « fermer » avec un liseré noir pour la détacher de la carte -->
+    <path android:fillColor="#FF000000" android:pathData="M18,11.5a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z"/>
+    <path android:fillColor="?attr/c_accent" android:pathData="M18,12.8a4.7,4.7 0,1 1,0 9.4a4.7,4.7 0,1 1,0 -9.4z"/>
+    <path android:strokeColor="#FF000000" android:strokeWidth="1.7" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M16.2,15.7 L19.8,19.3 M19.8,15.7 L16.2,19.3"/>
+</vector>

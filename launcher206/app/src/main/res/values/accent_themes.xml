@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FICHIER GÉNÉRÉ par tools/generer_couleurs.ps1 : ne pas modifier à la main -->
+<resources>
+    <style name="Accent.H00" parent="AppTheme">
+        <item name="c_accent">#FFFF1F1F</item>
+        <item name="c_accent_dim">#FF6B0C0C</item>
+        <item name="c_accent_soft">#66FF1F1F</item>
+        <item name="c_accent_dark">#FFA81919</item>
+        <item name="c_ghost">#10FF1F1F</item>
+        <item name="c_stroke">#FF2E0B0B</item>
+        <item name="c_lcd">#FF130303</item>
+        <item name="c_text">#FFF2DADA</item>
+        <item name="c_text_dim">#FF8A6060</item>
+        <item name="c_panel">#FF0B0707</item>
+        <item name="c_panel_light">#FF171010</item>
+    </style>
+    <style name="Accent.H01" parent="AppTheme">
+        <item name="c_accent">#FFFF441F</item>
+        <item name="c_accent_dim">#FF6B1C0C</item>
+        <item name="c_accent_soft">#66FF441F</item>
+        <item name="c_accent_dark">#FFA83119</item>
+        <item name="c_ghost">#10FF441F</item>
+        <item name="c_stroke">#FF2E110B</item>
+        <item name="c_lcd">#FF130603</item>
+        <item name="c_text">#FFF2DEDA</item>
+        <item name="c_text_dim">#FF8A6760</item>
+        <item name="c_panel">#FF0B0807</item>
+        <item name="c_panel_light">#FF171110</item>
+    </style>
+    <style name="Accent.H02" parent="AppTheme">
+        <item name="c_accent">#FFFF691F</item>
+        <item name="c_accent_dim">#FF6B2C0C</item>
+        <item name="c_accent_soft">#66FF691F</item>
+        <item name="c_accent_dark">#FFA84919</item>
+        <item name="c_ghost">#10FF691F</item>
+        <item name="c_stroke">#FF2E170B</item>
+        <item name="c_lcd">#FF130803</item>
+        <item name="c_text">#FFF2E2DA</item>
+        <item name="c_text_dim">#FF8A6E60</item>
+        <item name="c_panel">#FF0B0807</item>
+        <item name="c_panel_light">#FF171210</item>
+    </style>
+    <style name="Accent.H03" parent="AppTheme">
+        <item name="c_accent">#FFFF8F1F</item>
+        <item name="c_accent_dim">#FF6B3B0C</item>
+        <item name="c_accent_soft">#66FF8F1F</item>
+        <item name="c_accent_dark">#FFA86119</item>
+        <item name="c_ghost">#10FF8F1F</item>
+        <item name="c_stroke">#FF2E1C0B</item>
+        <item name="c_lcd">#FF130B03</item>
+        <item name="c_text">#FFF2E6DA</item>
+        <item name="c_text_dim">#FF8A7560</item>
+        <item name="c_panel">#FF0B0907</item>
+        <item name="c_panel_light">#FF171310</item>
+    </style>
+    <style name="Accent.H04" parent="AppTheme">
+        <item name="c_accent">#FFFFB41F</item>
+        <item name="c_accent_dim">#FF6B4B0C</item>
+        <item name="c_accent_soft">#66FFB41F</item>
+        <item name="c_accent_dark">#FFA87919</item>
+        <item name="c_ghost">#10FFB41F</item>
+        <item name="c_stroke">#FF2E220B</item>
+        <item name="c_lcd">#FF130E03</item>
+        <item name="c_text">#FFF2EADA</item>
+        <item name="c_text_dim">#FF8A7C60</item>
+        <item name="c_panel">#FF0B0A07</item>
+        <item name="c_panel_light">#FF171510</item>
+    </style>
+    <style name="Accent.H05" parent="AppTheme">
+        <item name="c_accent">#FFFFDA1F</item>
+        <item name="c_accent_dim">#FF6B5B0C</item>
+        <item name="c_accent_soft">#66FFDA1F</item>
+        <item name="c_accent_dark">#FFA89019</item>
+        <item name="c_ghost">#10FFDA1F</item>
+        <item name="c_stroke">#FF2E280B</item>
+        <item name="c_lcd">#FF131003</item>
+        <item name="c_text">#FFF2EEDA</item>
+        <item name="c_text_dim">#FF8A8360</item>
+        <item name="c_panel">#FF0B0A07</item>
+        <item name="c_panel_light">#FF171610</item>
+    </style>
+    <style name="Accent.H06" parent="AppTheme">
+        <item name="c_accent">#FFFFFF1F</item>
+        <item name="c_accent_dim">#FF6B6B0C</item>
+        <item name="c_accent_soft">#66FFFF1F</item>
+        <item name="c_accent_dark">#FFA8A819</item>
+        <item name="c_ghost">#10FFFF1F</item>
+        <item name="c_stroke">#FF2E2E0B</item>
+        <item name="c_lcd">#FF131303</item>
+        <item name="c_text">#FFF2F2DA</item>
+        <item name="c_text_dim">#FF8A8A60</item>
+        <item name="c_panel">#FF0B0B07</item>
+        <item name="c_panel_light">#FF171710</item>
+    </style>
+    <style name="Accent.H07" parent="AppTheme">
+        <item name="c_accent">#FFDAFF1F</item>
+        <item name="c_accent_dim">#FF5B6B0C</item>
+        <item name="c_accent_soft">#66DAFF1F</item>
+        <item name="c_accent_dark">#FF90A819</item>
+        <item name="c_ghost">#10DAFF1F</item>
+        <item name="c_stroke">#FF282E0B</item>
+        <item name="c_lcd">#FF101303</item>
+        <item name="c_text">#FFEEF2DA</item>
+        <item name="c_text_dim">#FF838A60</item>
+        <item name="c_panel">#FF0A0B07</item>
+        <item name="c_panel_light">#FF161710</item>
+    </style>
+    <style name="Accent.H08" parent="AppTheme">
+        <item name="c_accent">#FFB4FF1F</item>
+        <item name="c_accent_dim">#FF4B6B0C</item>
+        <item name="c_accent_soft">#66B4FF1F</item>
+        <item name="c_accent_dark">#FF79A819</item>
+        <item name="c_ghost">#10B4FF1F</item>
+        <item name="c_stroke">#FF222E0B</item>
+        <item name="c_lcd">#FF0E1303</item>
+        <item name="c_text">#FFEAF2DA</item>
+        <item name="c_text_dim">#FF7C8A60</item>
+        <item name="c_panel">#FF0A0B07</item>
+        <item name="c_panel_light">#FF151710</item>
+    </style>
+    <style name="Accent.H09" parent="AppTheme">
+        <item name="c_accent">#FF8FFF1F</item>
+        <item name="c_accent_dim">#FF3B6B0C</item>
+        <item name="c_accent_soft">#668FFF1F</item>
+        <item name="c_accent_dark">#FF61A819</item>
+        <item name="c_ghost">#108FFF1F</item>
+        <item name="c_stroke">#FF1C2E0B</item>
+        <item name="c_lcd">#FF0B1303</item>
+        <item name="c_text">#FFE6F2DA</item>
+        <item name="c_text_dim">#FF758A60</item>
+        <item name="c_panel">#FF090B07</item>
+        <item name="c_panel_light">#FF131710</item>
+    </style>
+    <style name="Accent.H10" parent="AppTheme">
+        <item name="c_accent">#FF69FF1F</item>
+        <item name="c_accent_dim">#FF2C6B0C</item>
+        <item name="c_accent_soft">#6669FF1F</item>
+        <item name="c_accent_dark">#FF49A819</item>
+        <item name="c_ghost">#1069FF1F</item>
+        <item name="c_stroke">#FF172E0B</item>
+        <item name="c_lcd">#FF081303</item>
+        <item name="c_text">#FFE2F2DA</item>
+        <item name="c_text_dim">#FF6E8A60</item>
+        <item name="c_panel">#FF080B07</item>
+        <item name="c_panel_light">#FF121710</item>
+    </style>
+    <style name="Accent.H11" parent="AppTheme">
+        <item name="c_accent">#FF44FF1F</item>
+        <item name="c_accent_dim">#FF1C6B0C</item>
+        <item name="c_accent_soft">#6644FF1F</item>
+        <item name="c_accent_dark">#FF31A819</item>
+        <item name="c_ghost">#1044FF1F</item>
+        <item name="c_stroke">#FF112E0B</item>
+        <item name="c_lcd">#FF061303</item>
+        <item name="c_text">#FFDEF2DA</item>
+        <item name="c_text_dim">#FF678A60</item>
+        <item name="c_panel">#FF080B07</item>
+        <item name="c_panel_light">#FF111710</item>
+    </style>
+    <style name="Accent.H12" parent="AppTheme">
+        <item name="c_accent">#FF1FFF1F</item>
+        <item name="c_accent_dim">#FF0C6B0C</item>
+        <item name="c_accent_soft">#661FFF1F</item>
+        <item name="c_accent_dark">#FF19A819</item>
+        <item name="c_ghost">#101FFF1F</item>
+        <item name="c_stroke">#FF0B2E0B</item>
+        <item name="c_lcd">#FF031303</item>
+        <item name="c_text">#FFDAF2DA</item>
+        <item name="c_text_dim">#FF608A60</item>
+        <item name="c_panel">#FF070B07</item>
+        <item name="c_panel_light">#FF101710</item>
+    </style>
+    <style name="Accent.H13" parent="AppTheme">
+        <item name="c_accent">#FF1FFF44</item>
+        <item name="c_accent_dim">#FF0C6B1C</item>
+        <item name="c_accent_soft">#661FFF44</item>
+        <item name="c_accent_dark">#FF19A831</item>
+        <item name="c_ghost">#101FFF44</item>
+        <item name="c_stroke">#FF0B2E11</item>
+        <item name="c_lcd">#FF031306</item>
+        <item name="c_text">#FFDAF2DE</item>
+        <item name="c_text_dim">#FF608A67</item>
+        <item name="c_panel">#FF070B08</item>
+        <item name="c_panel_light">#FF101711</item>
+    </style>
+    <style name="Accent.H14" parent="AppTheme">
+        <item name="c_accent">#FF1FFF69</item>
+        <item name="c_accent_dim">#FF0C6B2C</item>
+        <item name="c_accent_soft">#661FFF69</item>
+        <item name="c_accent_dark">#FF19A849</item>
+        <item name="c_ghost">#101FFF69</item>
+        <item name="c_stroke">#FF0B2E17</item>
+        <item name="c_lcd">#FF031308</item>
+        <item name="c_text">#FFDAF2E2</item>
+        <item name="c_text_dim">#FF608A6E</item>
+        <item name="c_panel">#FF070B08</item>
+        <item name="c_panel_light">#FF101712</item>
+    </style>
+    <style name="Accent.H15" parent="AppTheme">
+        <item name="c_accent">#FF1FFF8F</item>
+        <item name="c_accent_dim">#FF0C6B3B</item>
+        <item name="c_accent_soft">#661FFF8F</item>
+        <item name="c_accent_dark">#FF19A861</item>
+        <item name="c_ghost">#101FFF8F</item>
+        <item name="c_stroke">#FF0B2E1C</item>
+        <item name="c_lcd">#FF03130B</item>
+        <item name="c_text">#FFDAF2E6</item>
+        <item name="c_text_dim">#FF608A75</item>
+        <item name="c_panel">#FF070B09</item>
+        <item name="c_panel_light">#FF101713</item>
+    </style>
+    <style name="Accent.H16" parent="AppTheme">
+        <item name="c_accent">#FF1FFFB4</item>
+        <item name="c_accent_dim">#FF0C6B4B</item>
+        <item name="c_accent_soft">#661FFFB4</item>
+        <item name="c_accent_dark">#FF19A879</item>
+        <item name="c_ghost">#101FFFB4</item>
+        <item name="c_stroke">#FF0B2E22</item>
+        <item name="c_lcd">#FF03130E</item>
+        <item name="c_text">#FFDAF2EA</item>
+        <item name="c_text_dim">#FF608A7C</item>
+        <item name="c_panel">#FF070B0A</item>
+        <item name="c_panel_light">#FF101715</item>
+    </style>
+    <style name="Accent.H17" parent="AppTheme">
+        <item name="c_accent">#FF1FFFDA</item>
+        <item name="c_accent_dim">#FF0C6B5B</item>
+        <item name="c_accent_soft">#661FFFDA</item>
+        <item name="c_accent_dark">#FF19A890</item>
+        <item name="c_ghost">#101FFFDA</item>
+        <item name="c_stroke">#FF0B2E28</item>
+        <item name="c_lcd">#FF031310</item>
+        <item name="c_text">#FFDAF2EE</item>
+        <item name="c_text_dim">#FF608A83</item>
+        <item name="c_panel">#FF070B0A</item>
+        <item name="c_panel_light">#FF101716</item>
+    </style>
+    <style name="Accent.H18" parent="AppTheme">
+        <item name="c_accent">#FF1FFFFF</item>
+        <item name="c_accent_dim">#FF0C6B6B</item>
+        <item name="c_accent_soft">#661FFFFF</item>
+        <item name="c_accent_dark">#FF19A8A8</item>
+        <item name="c_ghost">#101FFFFF</item>
+        <item name="c_stroke">#FF0B2E2E</item>
+        <item name="c_lcd">#FF031313</item>
+        <item name="c_text">#FFDAF2F2</item>
+        <item name="c_text_dim">#FF608A8A</item>
+        <item name="c_panel">#FF070B0B</item>
+        <item name="c_panel_light">#FF101717</item>
+    </style>
+    <style name="Accent.H19" parent="AppTheme">
+        <item name="c_accent">#FF1FDAFF</item>
+        <item name="c_accent_dim">#FF0C5B6B</item>
+        <item name="c_accent_soft">#661FDAFF</item>
+        <item name="c_accent_dark">#FF1990A8</item>
+        <item name="c_ghost">#101FDAFF</item>
+        <item name="c_stroke">#FF0B282E</item>
+        <item name="c_lcd">#FF031013</item>
+        <item name="c_text">#FFDAEEF2</item>
+        <item name="c_text_dim">#FF60838A</item>
+        <item name="c_panel">#FF070A0B</item>
+        <item name="c_panel_light">#FF101617</item>
+    </style>
+    <style name="Accent.H20" parent="AppTheme">
+        <item name="c_accent">#FF1FB4FF</item>
+        <item name="c_accent_dim">#FF0C4B6B</item>
+        <item name="c_accent_soft">#661FB4FF</item>
+        <item name="c_accent_dark">#FF1979A8</item>
+        <item name="c_ghost">#101FB4FF</item>
+        <item name="c_stroke">#FF0B222E</item>
+        <item name="c_lcd">#FF030E13</item>
+        <item name="c_text">#FFDAEAF2</item>
+        <item name="c_text_dim">#FF607C8A</item>
+        <item name="c_panel">#FF070A0B</item>
+        <item name="c_panel_light">#FF101517</item>
+    </style>
+    <style name="Accent.H21" parent="AppTheme">
+        <item name="c_accent">#FF1F8FFF</item>
+        <item name="c_accent_dim">#FF0C3B6B</item>
+        <item name="c_accent_soft">#661F8FFF</item>
+        <item name="c_accent_dark">#FF1961A8</item>
+        <item name="c_ghost">#101F8FFF</item>
+        <item name="c_stroke">#FF0B1C2E</item>
+        <item name="c_lcd">#FF030B13</item>
+        <item name="c_text">#FFDAE6F2</item>
+        <item name="c_text_dim">#FF60758A</item>
+        <item name="c_panel">#FF07090B</item>
+        <item name="c_panel_light">#FF101317</item>
+    </style>
+    <style name="Accent.H22" parent="AppTheme">
+        <item name="c_accent">#FF1F69FF</item>
+        <item name="c_accent_dim">#FF0C2C6B</item>
+        <item name="c_accent_soft">#661F69FF</item>
+        <item name="c_accent_dark">#FF1949A8</item>
+        <item name="c_ghost">#101F69FF</item>
+        <item name="c_stroke">#FF0B172E</item>
+        <item name="c_lcd">#FF030813</item>
+        <item name="c_text">#FFDAE2F2</item>
+        <item name="c_text_dim">#FF606E8A</item>
+        <item name="c_panel">#FF07080B</item>
+        <item name="c_panel_light">#FF101217</item>
+    </style>
+    <style name="Accent.H23" parent="AppTheme">
+        <item name="c_accent">#FF1F44FF</item>
+        <item name="c_accent_dim">#FF0C1C6B</item>
+        <item name="c_accent_soft">#661F44FF</item>
+        <item name="c_accent_dark">#FF1931A8</item>
+        <item name="c_ghost">#101F44FF</item>
+        <item name="c_stroke">#FF0B112E</item>
+        <item name="c_lcd">#FF030613</item>
+        <item name="c_text">#FFDADEF2</item>
+        <item name="c_text_dim">#FF60678A</item>
+        <item name="c_panel">#FF07080B</item>
+        <item name="c_panel_light">#FF101117</item>
+    </style>
+    <style name="Accent.H24" parent="AppTheme">
+        <item name="c_accent">#FF1F1FFF</item>
+        <item name="c_accent_dim">#FF0C0C6B</item>
+        <item name="c_accent_soft">#661F1FFF</item>
+        <item name="c_accent_dark">#FF1919A8</item>
+        <item name="c_ghost">#101F1FFF</item>
+        <item name="c_stroke">#FF0B0B2E</item>
+        <item name="c_lcd">#FF030313</item>
+        <item name="c_text">#FFDADAF2</item>
+        <item name="c_text_dim">#FF60608A</item>
+        <item name="c_panel">#FF07070B</item>
+        <item name="c_panel_light">#FF101017</item>
+    </style>
+    <style name="Accent.H25" parent="AppTheme">
+        <item name="c_accent">#FF441FFF</item>
+        <item name="c_accent_dim">#FF1C0C6B</item>
+        <item name="c_accent_soft">#66441FFF</item>
+        <item name="c_accent_dark">#FF3119A8</item>
+        <item name="c_ghost">#10441FFF</item>
+        <item name="c_stroke">#FF110B2E</item>
+        <item name="c_lcd">#FF060313</item>
+        <item name="c_text">#FFDEDAF2</item>
+        <item name="c_text_dim">#FF67608A</item>
+        <item name="c_panel">#FF08070B</item>
+        <item name="c_panel_light">#FF111017</item>
+    </style>
+    <style name="Accent.H26" parent="AppTheme">
+        <item name="c_accent">#FF691FFF</item>
+        <item name="c_accent_dim">#FF2C0C6B</item>
+        <item name="c_accent_soft">#66691FFF</item>
+        <item name="c_accent_dark">#FF4919A8</item>
+        <item name="c_ghost">#10691FFF</item>
+        <item name="c_stroke">#FF170B2E</item>
+        <item name="c_lcd">#FF080313</item>
+        <item name="c_text">#FFE2DAF2</item>
+        <item name="c_text_dim">#FF6E608A</item>
+        <item name="c_panel">#FF08070B</item>
+        <item name="c_panel_light">#FF121017</item>
+    </style>
+    <style name="Accent.H27" parent="AppTheme">
+        <item name="c_accent">#FF8F1FFF</item>
+        <item name="c_accent_dim">#FF3B0C6B</item>
+        <item name="c_accent_soft">#668F1FFF</item>
+        <item name="c_accent_dark">#FF6119A8</item>
+        <item name="c_ghost">#108F1FFF</item>
+        <item name="c_stroke">#FF1C0B2E</item>
+        <item name="c_lcd">#FF0B0313</item>
+        <item name="c_text">#FFE6DAF2</item>
+        <item name="c_text_dim">#FF75608A</item>
+        <item name="c_panel">#FF09070B</item>
+        <item name="c_panel_light">#FF131017</item>
+    </style>
+    <style name="Accent.H28" parent="AppTheme">
+        <item name="c_accent">#FFB41FFF</item>
+        <item name="c_accent_dim">#FF4B0C6B</item>
+        <item name="c_accent_soft">#66B41FFF</item>
+        <item name="c_accent_dark">#FF7919A8</item>
+        <item name="c_ghost">#10B41FFF</item>
+        <item name="c_stroke">#FF220B2E</item>
+        <item name="c_lcd">#FF0E0313</item>
+        <item name="c_text">#FFEADAF2</item>
+        <item name="c_text_dim">#FF7C608A</item>
+        <item name="c_panel">#FF0A070B</item>
+        <item name="c_panel_light">#FF151017</item>
+    </style>
+    <style name="Accent.H29" parent="AppTheme">
+        <item name="c_accent">#FFDA1FFF</item>
+        <item name="c_accent_dim">#FF5B0C6B</item>
+        <item name="c_accent_soft">#66DA1FFF</item>
+        <item name="c_accent_dark">#FF9019A8</item>
+        <item name="c_ghost">#10DA1FFF</item>
+        <item name="c_stroke">#FF280B2E</item>
+        <item name="c_lcd">#FF100313</item>
+        <item name="c_text">#FFEEDAF2</item>
+        <item name="c_text_dim">#FF83608A</item>
+        <item name="c_panel">#FF0A070B</item>
+        <item name="c_panel_light">#FF161017</item>
+    </style>
+    <style name="Accent.H30" parent="AppTheme">
+        <item name="c_accent">#FFFF1FFF</item>
+        <item name="c_accent_dim">#FF6B0C6B</item>
+        <item name="c_accent_soft">#66FF1FFF</item>
+        <item name="c_accent_dark">#FFA819A8</item>
+        <item name="c_ghost">#10FF1FFF</item>
+        <item name="c_stroke">#FF2E0B2E</item>
+        <item name="c_lcd">#FF130313</item>
+        <item name="c_text">#FFF2DAF2</item>
+        <item name="c_text_dim">#FF8A608A</item>
+        <item name="c_panel">#FF0B070B</item>
+        <item name="c_panel_light">#FF171017</item>
+    </style>
+    <style name="Accent.H31" parent="AppTheme">
+        <item name="c_accent">#FFFF1FDA</item>
+        <item name="c_accent_dim">#FF6B0C5B</item>
+        <item name="c_accent_soft">#66FF1FDA</item>
+        <item name="c_accent_dark">#FFA81990</item>
+        <item name="c_ghost">#10FF1FDA</item>
+        <item name="c_stroke">#FF2E0B28</item>
+        <item name="c_lcd">#FF130310</item>
+        <item name="c_text">#FFF2DAEE</item>
+        <item name="c_text_dim">#FF8A6083</item>
+        <item name="c_panel">#FF0B070A</item>
+        <item name="c_panel_light">#FF171016</item>
+    </style>
+    <style name="Accent.H32" parent="AppTheme">
+        <item name="c_accent">#FFFF1FB4</item>
+        <item name="c_accent_dim">#FF6B0C4B</item>
+        <item name="c_accent_soft">#66FF1FB4</item>
+        <item name="c_accent_dark">#FFA81979</item>
+        <item name="c_ghost">#10FF1FB4</item>
+        <item name="c_stroke">#FF2E0B22</item>
+        <item name="c_lcd">#FF13030E</item>
+        <item name="c_text">#FFF2DAEA</item>
+        <item name="c_text_dim">#FF8A607C</item>
+        <item name="c_panel">#FF0B070A</item>
+        <item name="c_panel_light">#FF171015</item>
+    </style>
+    <style name="Accent.H33" parent="AppTheme">
+        <item name="c_accent">#FFFF1F8F</item>
+        <item name="c_accent_dim">#FF6B0C3B</item>
+        <item name="c_accent_soft">#66FF1F8F</item>
+        <item name="c_accent_dark">#FFA81961</item>
+        <item name="c_ghost">#10FF1F8F</item>
+        <item name="c_stroke">#FF2E0B1C</item>
+        <item name="c_lcd">#FF13030B</item>
+        <item name="c_text">#FFF2DAE6</item>
+        <item name="c_text_dim">#FF8A6075</item>
+        <item name="c_panel">#FF0B0709</item>
+        <item name="c_panel_light">#FF171013</item>
+    </style>
+    <style name="Accent.H34" parent="AppTheme">
+        <item name="c_accent">#FFFF1F69</item>
+        <item name="c_accent_dim">#FF6B0C2C</item>
+        <item name="c_accent_soft">#66FF1F69</item>
+        <item name="c_accent_dark">#FFA81949</item>
+        <item name="c_ghost">#10FF1F69</item>
+        <item name="c_stroke">#FF2E0B17</item>
+        <item name="c_lcd">#FF130308</item>
+        <item name="c_text">#FFF2DAE2</item>
+        <item name="c_text_dim">#FF8A606E</item>
+        <item name="c_panel">#FF0B0708</item>
+        <item name="c_panel_light">#FF171012</item>
+    </style>
+    <style name="Accent.H35" parent="AppTheme">
+        <item name="c_accent">#FFFF1F44</item>
+        <item name="c_accent_dim">#FF6B0C1C</item>
+        <item name="c_accent_soft">#66FF1F44</item>
+        <item name="c_accent_dark">#FFA81931</item>
+        <item name="c_ghost">#10FF1F44</item>
+        <item name="c_stroke">#FF2E0B11</item>
+        <item name="c_lcd">#FF130306</item>
+        <item name="c_text">#FFF2DADE</item>
+        <item name="c_text_dim">#FF8A6067</item>
+        <item name="c_panel">#FF0B0708</item>
+        <item name="c_panel_light">#FF171011</item>
+    </style>
+    <style name="Accent.White" parent="AppTheme">
+        <item name="c_accent">#FFEBEBEB</item>
+        <item name="c_accent_dim">#FF6B6B6B</item>
+        <item name="c_accent_soft">#66FFFFFF</item>
+        <item name="c_accent_dark">#FFA8A8A8</item>
+        <item name="c_ghost">#10FFFFFF</item>
+        <item name="c_stroke">#FF2E2E2E</item>
+        <item name="c_lcd">#FF131313</item>
+        <item name="c_text">#FFF2F2F2</item>
+        <item name="c_text_dim">#FF8A8A8A</item>
+        <item name="c_panel">#FF0B0B0B</item>
+        <item name="c_panel_light">#FF171717</item>
+    </style>
+</resources>

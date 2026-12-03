@@ -1,0 +1,559 @@
+package fr.auto.launcher206
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.FrameLayout
+import android.widget.GridLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class CarActivity : Activity() {
+
+    private lateinit var entries: MutableList<FuelEntry>
+    private lateinit var stats: FuelStats
+    private lateinit var statsRow: LinearLayout
+    private lateinit var adapter: BaseAdapter
+    private lateinit var overlay: FrameLayout
+    private lateinit var emptyText: TextView
+    private lateinit var maintButton: TextView
+
+    private val look by lazy { Palette.lookKey(this) }
+
+    override fun onResume() {
+        super.onResume()
+        if (Palette.lookKey(this) != look) { recreate(); return }   // couleur / silhouette changées
+        // Le bouton Entretien prend la couleur de l'échéance la plus urgente
+        val c = when (MaintStore.worst(this)) {
+            MaintState.OVERDUE -> R.color.danger
+            MaintState.SOON -> R.color.warning
+            else -> R.color.accent
+        }
+        maintButton.setTextColor(col(c))
+        maintButton.compoundDrawableTintList = themedList(c)
+    }
+
+    // Saisie / modification
+    private val fieldLabels = arrayOf("DISTANCE PARCOURUE", "LITRES AJOUTÉS", "PRIX DU PLEIN")
+    private val fieldUnits = arrayOf("km", "L", "€")
+    private val fieldMax = doubleArrayOf(3000.0, 120.0, 500.0)
+    private val values = Array(3) { StringBuilder() }
+    private val fieldViews = arrayOfNulls<LinearLayout>(3)
+    private val valueViews = arrayOfNulls<TextView>(3)
+    private var active = 0
+    private var full = true
+    private var editingTime: Long? = null
+    private lateinit var formTitle: TextView
+    private lateinit var fullToggle: TextView
+    private lateinit var formError: TextView
+
+    private val fmtDate = SimpleDateFormat("dd/MM/yy", Locale.FRANCE)
+
+    private fun dp(v: Int) =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    private fun f0(v: Double) = String.format(Locale.FRANCE, "%,.0f", v)
+    private fun f1(v: Double) = String.format(Locale.FRANCE, "%.1f", v)
+    private fun f2(v: Double) = String.format(Locale.FRANCE, "%.2f", v)
+    private fun col(id: Int) = themed(id)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        Palette.applyTheme(this)   // couleur choisie (menu Personnaliser)
+        super.onCreate(savedInstanceState)
+        entries = FuelStore.load(this)
+
+        val root = FrameLayout(this).apply {
+            fitsSystemWindows = true
+            setBackgroundColor(col(R.color.bg))
+        }
+        root.addView(buildMain())
+        overlay = buildEntryForm()
+        overlay.visibility = View.GONE
+        root.addView(overlay)
+        setContentView(root)
+        refresh()
+    }
+
+    @Deprecated("Ferme d'abord le formulaire s'il est ouvert")
+    override fun onBackPressed() {
+        if (overlay.visibility == View.VISIBLE) overlay.visibility = View.GONE
+        else @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
+    // ===================== Écran principal =====================
+
+    private fun buildMain(): View {
+        val main = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+
+        // ----- Barre du haut : retour | logo 206cc + nom au centre | « Plein effectué » -----
+        val bar = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(70))
+        }
+        bar.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.ic_back)
+            imageTintList = themedList(R.color.accent)
+            background = getDrawable(R.drawable.bg_button)
+            setOnClickListener { finish() }
+        }, FrameLayout.LayoutParams(dp(64), dp(54), Gravity.START or Gravity.CENTER_VERTICAL))
+        // Toucher la silhouette : menu Personnaliser (couleur, silhouette, heure…)
+        val logo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = getDrawable(android.R.drawable.list_selector_background)
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            setOnClickListener { startActivity(android.content.Intent(this@CarActivity, PersonalizeActivity::class.java)) }
+        }
+        val carRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        carRow.addView(CarView(this), LinearLayout.LayoutParams(dp(150), dp(42)))
+        carRow.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_palette)
+            imageTintList = themedList(R.color.accent_dark)
+        }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginStart = dp(6) })
+        logo.addView(carRow)
+        logo.addView(TextView(this).apply {
+            text = CarModels.caption(this@CarActivity)
+            typeface = Fonts.wide(this@CarActivity); textSize = 10f
+            letterSpacing = 0.08f
+            includeFontPadding = false
+            setTextColor(col(R.color.accent_dark))
+            setPadding(0, dp(5), 0, 0)
+        })
+        bar.addView(logo, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        // À droite : « ENTRETIEN » puis « PLEIN EFFECTUÉ »
+        val rightBtns = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        maintButton = TextView(this).apply {
+            text = "ENTRETIEN"
+            typeface = Fonts.label(this@CarActivity); textSize = 16f; letterSpacing = 0.06f
+            gravity = Gravity.CENTER
+            setTextColor(col(R.color.accent))
+            background = getDrawable(R.drawable.bg_button)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_wrench, 0, 0, 0)
+            compoundDrawablePadding = dp(8)
+            setPadding(dp(18), 0, dp(20), 0)
+            setOnClickListener { startActivity(android.content.Intent(this@CarActivity, MaintenanceActivity::class.java)) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54)).apply { marginEnd = dp(8) }
+        }
+        rightBtns.addView(maintButton)
+        bar.addView(rightBtns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54), Gravity.END or Gravity.CENTER_VERTICAL))
+        rightBtns.addView(TextView(this).apply {
+            text = "PLEIN EFFECTUÉ"
+            typeface = Fonts.label(this@CarActivity); textSize = 18f; letterSpacing = 0.06f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = getDrawable(R.drawable.bg_accent)
+            setPadding(dp(22), 0, dp(26), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fuel, 0, 0, 0)
+            compoundDrawablePadding = dp(10)
+            setOnClickListener { openForm(null) }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54)))
+        main.addView(bar)
+
+        // ----- Les 6 compteurs, style écran de clim -----
+        statsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(6) }
+        }
+        main.addView(statsRow)
+
+        // ----- Historique -----
+        val hist = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = getDrawable(R.drawable.bg_panel)
+            setPadding(dp(14), dp(10), dp(8), dp(6))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                .apply { topMargin = dp(6) }
+        }
+        hist.addView(row(isHeader = true).also {
+            fillRow(it, "DATE", "KM", "LITRES", "PRIX", "CONSO", null)
+        })
+        emptyText = TextView(this).apply {
+            text = "Aucun plein enregistré. Touche « PLEIN EFFECTUÉ » à la pompe."
+            textSize = 16f; setTextColor(col(R.color.text_dim))
+            setPadding(0, dp(18), 0, 0)
+        }
+        hist.addView(emptyText)
+        val list = ListView(this).apply {
+            divider = null
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        adapter = object : BaseAdapter() {
+            override fun getCount() = entries.size
+            override fun getItem(p: Int) = entries[p]
+            override fun getItemId(p: Int) = p.toLong()
+            override fun getView(p: Int, convert: View?, parent: ViewGroup?): View {
+                val r = (convert as? LinearLayout) ?: row(isHeader = false)
+                val e = entries[p]
+                val warn = if (e.time in stats.outliers) "⚠ " else ""
+                val conso = stats.per100ByEntry[e.time]?.let { warn + f1(it) + " L/100" }
+                    ?: when {
+                        e.time in stats.pending -> "partiel…"
+                        e.time in stats.excluded -> "hors moy."
+                        !e.full -> "partiel"
+                        else -> "—"
+                    }
+                fillRow(r,
+                    fmtDate.format(Date(e.time)),
+                    e.km?.let { f0(it) } ?: "—",
+                    e.liters?.let { f2(it) } ?: "—",
+                    e.price?.let { f2(it) + " €" } ?: "—",
+                    conso,
+                    e)
+                return r
+            }
+        }
+        list.adapter = adapter
+        hist.addView(list)
+        main.addView(hist)
+        return main
+    }
+
+    /** Une ligne du tableau : 5 colonnes + boutons modifier / supprimer. */
+    private fun row(isHeader: Boolean): LinearLayout {
+        val r = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(if (isHeader) 30 else 56)
+        }
+        val weights = floatArrayOf(1.1f, 0.9f, 0.9f, 1.0f, 1.3f)
+        for (w in weights) {
+            r.addView(TextView(this).apply {
+                textSize = if (isHeader) 12f else 18f
+                if (isHeader) { typeface = Fonts.label(this@CarActivity); letterSpacing = 0.08f }
+                maxLines = 1
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w)
+            })
+        }
+        for (icon in intArrayOf(R.drawable.ic_edit, R.drawable.ic_close)) {
+            r.addView(ImageButton(this).apply {
+                setImageResource(icon)
+                background = getDrawable(R.drawable.bg_button_quiet)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                isFocusable = false
+                visibility = if (isHeader) View.INVISIBLE else View.VISIBLE
+                layoutParams = LinearLayout.LayoutParams(dp(48), dp(if (isHeader) 1 else 46)).apply { marginStart = dp(6) }
+            })
+        }
+        return r
+    }
+
+    private fun fillRow(r: LinearLayout, d: String, km: String, l: String, pr: String, conso: String, e: FuelEntry?) {
+        val dim = e != null && e.time in stats.excluded
+        for (i in 0..4) {
+            val tv = r.getChildAt(i) as TextView
+            tv.text = arrayOf(d, km, l, pr, conso)[i]
+            tv.setTextColor(col(when {
+                e == null -> R.color.text_dim
+                dim -> R.color.text_dim
+                i == 4 && e.time in stats.outliers -> R.color.warning
+                i == 4 -> R.color.accent
+                else -> R.color.text
+            }))
+        }
+        if (e != null) {
+            r.getChildAt(5).setOnClickListener { openForm(e) }
+            r.getChildAt(6).setOnClickListener { confirmDelete(e) }
+            // Toucher une valeur inhabituelle (⚠) rouvre l'alerte
+            r.getChildAt(4).setOnClickListener(
+                if (e.time in stats.outliers) View.OnClickListener { showOutlierAlert(e) } else null)
+            r.getChildAt(4).isClickable = e.time in stats.outliers
+        }
+    }
+
+    private fun stat(label: String, value: String, unit: String) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = getDrawable(R.drawable.bg_lcd)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+        }
+        box.addView(TextView(this).apply {
+            text = label; typeface = Fonts.wide(this@CarActivity); textSize = 8f
+            includeFontPadding = false
+            setTextColor(col(R.color.text_dim))
+        })
+        box.addView(LcdTextView(this).apply {
+            text = value; textSize = 24f
+            setPadding(0, dp(8), 0, dp(4))
+        })
+        box.addView(TextView(this).apply {
+            text = unit; textSize = 11f; maxLines = 1
+            setTextColor(col(R.color.text_dim))
+        })
+        statsRow.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            .apply { setMargins(dp(3), 0, dp(3), 0) })
+    }
+
+    private fun refresh() {
+        stats = FuelStore.stats(entries)
+        adapter.notifyDataSetChanged()
+        emptyText.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+        statsRow.removeAllViews()
+        val n = stats.validSegments
+        stat("CONSO MOY.", segNumber(stats.avgPer100, 1), "L/100 km · $n plein(s)")
+        stat("DERNIÈRE", segNumber(stats.lastPer100, 1), "L/100 km")
+        stat("COÛT MOY.", segNumber(stats.costPer100, 2), "€ / 100 km")
+        stat("PRIX MOY.", segNumber(stats.pricePerLiter, 2, 1), "€ / litre")
+        stat("DISTANCE", segNumber(stats.totalKm.takeIf { it > 0 }, 0, 4), "km enregistrés")
+        stat("DÉPENSÉ", segNumber(stats.totalPrice.takeIf { it > 0 }, 0, 3), "€ · ${f0(stats.totalLiters)} L")
+    }
+
+    private fun confirmDelete(e: FuelEntry) {
+        AlertDialog.Builder(this)
+            .setTitle("Supprimer cette mesure ?")
+            .setMessage(fmtDate.format(Date(e.time)) + " · " +
+                (e.km?.let { f0(it) + " km" } ?: "— km") + " · " +
+                (e.liters?.let { f2(it) + " L" } ?: "— L") + " · " +
+                (e.price?.let { f2(it) + " €" } ?: "— €"))
+            .setPositiveButton("Supprimer") { _, _ ->
+                entries.removeAll { it.time == e.time }; FuelStore.save(this, entries); refresh()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+
+    /** Alerte « valeur inhabituelle » : garder, modifier ou supprimer. */
+    private fun showOutlierAlert(e: FuelEntry) {
+        val value = stats.per100ByEntry[e.time] ?: return
+        val ref = stats.outliers[e.time] ?: return
+        val low = value < ref
+        AlertDialog.Builder(this)
+            .setTitle("⚠ Valeur inhabituelle")
+            .setMessage(
+                "Conso de ce plein : ${f1(value)} L/100\n" +
+                "Ta moyenne habituelle : ${f1(ref)} L/100\n\n" +
+                (if (low)
+                    "C'est nettement plus bas que d'habitude. Un plein (ou un plein partiel) a peut-être été oublié, " +
+                    "ou le compteur partiel n'a pas été remis à zéro."
+                else
+                    "C'est nettement plus haut que d'habitude. Un plein partiel a peut-être été oublié, " +
+                    "ou le plein précédent n'était pas jusqu'au déclic.") +
+                "\n\nSi la valeur est réelle (embouteillages, longue attente moteur allumé…), garde-la."
+            )
+            .setPositiveButton("Garder") { _, _ ->
+                val idx = entries.indexOfFirst { it.time == e.time }
+                if (idx >= 0) { entries[idx] = entries[idx].copy(kept = true); FuelStore.save(this, entries); refresh() }
+            }
+            .setNeutralButton("Modifier") { _, _ -> openForm(entries.firstOrNull { it.time == e.time } ?: e) }
+            .setNegativeButton("Supprimer") { _, _ ->
+                entries.removeAll { it.time == e.time }; FuelStore.save(this, entries); refresh()
+            }
+            .show()
+    }
+
+    // ===================== Formulaire (nouveau plein / modification) =====================
+
+    private fun buildEntryForm(): FrameLayout {
+        val ov = FrameLayout(this).apply {
+            setBackgroundColor(Color.argb(240, 0, 0, 0))
+            isClickable = true
+        }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = getDrawable(R.drawable.bg_panel)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(dp(330), ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        formTitle = TextView(this).apply {
+            Fonts.asLabel(this, 14f)
+            setPadding(0, dp(4), 0, dp(10))
+        }
+        fields.addView(formTitle)
+        for (i in 0..2) {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(4), dp(12), dp(4))
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64))
+                    .apply { bottomMargin = dp(6) }
+                setOnClickListener { setActive(i) }
+            }
+            box.addView(TextView(this).apply {
+                text = fieldLabels[i]; typeface = Fonts.wide(this@CarActivity); textSize = 8f
+                setTextColor(col(R.color.text_dim))
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val v = LcdTextView(this).apply { textSize = 26f }
+            box.addView(v)
+            box.addView(TextView(this).apply {
+                text = " " + fieldUnits[i]; textSize = 16f
+                setTextColor(col(R.color.text_dim))
+            })
+            fieldViews[i] = box; valueViews[i] = v
+            fields.addView(box)
+        }
+        fullToggle = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = getDrawable(R.drawable.bg_button)
+            setOnClickListener { full = !full; renderForm() }
+        }
+        fields.addView(fullToggle)
+        formError = TextView(this).apply {
+            textSize = 13f; setTextColor(col(R.color.danger))
+            setPadding(0, dp(4), 0, 0)
+        }
+        fields.addView(formError)
+        fields.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        actions.addView(TextView(this).apply {
+            text = "ANNULER"; gravity = Gravity.CENTER
+            Fonts.asLabel(this, 12f, col(R.color.text))
+            background = getDrawable(R.drawable.bg_button)
+            layoutParams = LinearLayout.LayoutParams(0, dp(60), 1f).apply { marginEnd = dp(8) }
+            setOnClickListener { this@CarActivity.overlay.visibility = View.GONE }
+        })
+        actions.addView(TextView(this).apply {
+            text = "ENREGISTRER"; textSize = 16f; gravity = Gravity.CENTER
+            typeface = Fonts.label(this@CarActivity); letterSpacing = 0.06f
+            setTextColor(Color.BLACK)
+            background = getDrawable(R.drawable.bg_accent)
+            layoutParams = LinearLayout.LayoutParams(0, dp(60), 1.4f)
+            setOnClickListener { saveEntry() }
+        })
+        fields.addView(actions)
+        panel.addView(fields)
+
+        // Pavé numérique
+        val pad = GridLayout(this).apply {
+            columnCount = 3
+            layoutParams = LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.MATCH_PARENT)
+                .apply { marginStart = dp(14) }
+        }
+        val keys = listOf("7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫")
+        for (k in keys) {
+            val b = TextView(this).apply {
+                text = k; textSize = 28f; gravity = Gravity.CENTER
+                typeface = if (k == "⌫") Typeface.DEFAULT else Fonts.lcd(this@CarActivity)
+                setTextColor(col(if (k == "⌫") R.color.accent else R.color.text))
+                background = getDrawable(R.drawable.bg_button)
+                setOnClickListener { key(k) }
+                if (k == "⌫") setOnLongClickListener { values[active].setLength(0); renderForm(); true }
+            }
+            pad.addView(b, GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply { width = 0; height = 0; setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
+        val next = TextView(this).apply {
+            text = "SUIVANT ›"; gravity = Gravity.CENTER
+            Fonts.asLabel(this, 12f)
+            background = getDrawable(R.drawable.bg_button)
+            setOnClickListener { setActive((active + 1) % 3) }
+        }
+        pad.addView(next, GridLayout.LayoutParams(
+            GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(0, 3, 1f)
+        ).apply { width = 0; height = 0; setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        panel.addView(pad)
+
+        ov.addView(panel, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER
+        ).apply { topMargin = dp(10); bottomMargin = dp(10) })
+        return ov
+    }
+
+    /** Ouvre le formulaire : vide pour un nouveau plein, prérempli pour modifier une mesure. */
+    private fun openForm(e: FuelEntry?) {
+        editingTime = e?.time
+        values.forEach { it.setLength(0) }
+        if (e != null) {
+            e.km?.let { values[0].append(toInput(it)) }
+            e.liters?.let { values[1].append(toInput(it)) }
+            e.price?.let { values[2].append(toInput(it)) }
+        }
+        full = e?.full ?: true
+        formTitle.text = if (e == null) "PLEIN EFFECTUÉ" else "MODIFIER · " + fmtDate.format(Date(e.time))
+        formError.text = ""
+        setActive(0)
+        overlay.visibility = View.VISIBLE
+    }
+
+    private fun toInput(d: Double): String =
+        if (d % 1.0 == 0.0) d.toLong().toString()
+        else String.format(Locale.FRANCE, "%.2f", d).trimEnd('0').trimEnd(',')
+
+    private fun setActive(i: Int) { active = i; renderForm() }
+
+    private fun key(k: String) {
+        val sb = values[active]
+        formError.text = ""
+        when (k) {
+            "⌫" -> if (sb.isNotEmpty()) sb.setLength(sb.length - 1)
+            "," -> if (!sb.contains(",") && sb.length < 6) { if (sb.isEmpty()) sb.append("0"); sb.append(",") }
+            else -> {
+                val dec = sb.indexOf(",")
+                val tooManyDecimals = dec >= 0 && sb.length - dec > 2
+                if (sb.length < 7 && !tooManyDecimals) {
+                    if (sb.toString() == "0") sb.setLength(0)
+                    sb.append(k)
+                }
+            }
+        }
+        renderForm()
+    }
+
+    private fun renderForm() {
+        for (i in 0..2) {
+            fieldViews[i]?.background = getDrawable(if (i == active) R.drawable.bg_field_active else R.drawable.bg_field)
+            valueViews[i]?.text = if (values[i].isEmpty()) "-" else values[i].toString().replace(',', '.')
+        }
+        fullToggle.text = if (full) "☑  PLEIN COMPLET (jusqu'au déclic)" else "☐  PLEIN PARTIEL (pas jusqu'au déclic)"
+        fullToggle.setTextColor(col(if (full) R.color.accent else R.color.text))
+    }
+
+    private fun parse(i: Int): Double? =
+        values[i].toString().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+
+    private fun saveEntry() {
+        val v = (0..2).map { parse(it) }
+        if (v.all { it == null }) { formError.text = "Entre au moins une valeur."; return }
+        for (i in 0..2) {
+            val x = v[i] ?: continue
+            if (x > fieldMax[i]) {
+                setActive(i)
+                formError.text = "Valeur trop grande pour « ${fieldLabels[i].lowercase()} »."
+                return
+            }
+        }
+        val editing = editingTime
+        val e = FuelEntry(editing ?: System.currentTimeMillis(), v[0], v[1], v[2], full)
+        if (editing != null) {
+            val idx = entries.indexOfFirst { it.time == editing }
+            if (idx >= 0) entries[idx] = e else entries.add(0, e)
+        } else {
+            entries.add(0, e)
+        }
+        FuelStore.save(this, entries)
+        overlay.visibility = View.GONE
+        refresh()
+        val res = stats.per100ByEntry[e.time]
+        if (e.time in stats.outliers) { showOutlierAlert(e); return }
+        val msg = when {
+            editing != null -> "Mesure modifiée"
+            res != null -> "Enregistré : ${f1(res)} L/100 km"
+            !full -> "Enregistré (partiel) : compté au prochain plein complet"
+            else -> "Enregistré (hors moyenne : valeur manquante)"
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    }
+}
