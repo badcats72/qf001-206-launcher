@@ -16,15 +16,18 @@ object Palette {
     /** Couleurs proposées d'office : nom affiché -> réglage. */
     val PRESETS get() = listOf(
         tr("Orange 206", "206 Orange") to "206",
-        tr("Rouge", "Red") to "h0",
+        tr("Rouge", "Red") to "red",          // rouge pur (le 0° habituel paraît orange sur l'écran)
         tr("Ambre", "Amber") to "h4",
         tr("Vert", "Green") to "h13",
         "Cyan" to "h18",
         tr("Bleu", "Blue") to "h21",
-        tr("Violet", "Purple") to "h27",
+        tr("Violet", "Purple") to "violet",    // violet pur (le 270° habituel paraît mauve)
         tr("Rose", "Pink") to "h33",
         tr("Blanc", "White") to "white",
     )
+
+    /** Teintes « pures » (saturation 100 %) : le rendu habituel paraît orange / mauve sur l'écran. */
+    val PURE = mapOf("red" to 0f, "violet" to 280f)
 
     // saturation, luminosité, opacité de chaque rôle (tirées de l'orange 206)
     private val ROLES = mapOf(
@@ -50,9 +53,12 @@ object Palette {
         if (role == null || key == "206") return ctx.getColor(id)
         val (s, v, a) = role
         val white = key == "white"
-        val hue = if (white) 0f else (key.removePrefix("h").toIntOrNull() ?: 1) * 10f
+        val pure = PURE[key]                       // rouge / violet purs
+        val red = pure != null
+        val hue = when { white -> 0f; pure != null -> pure; else -> (key.removePrefix("h").toIntOrNull() ?: 1) * 10f }
         val vv = if (white && id == R.color.accent) 0.92f else v
-        val rgb = Color.HSVToColor(floatArrayOf(hue, if (white) 0f else s, vv))
+        val ss = when { white -> 0f; red -> minOf(1f, s / 0.88f); else -> s }   // même formule que generer_couleurs.ps1
+        val rgb = Color.HSVToColor(floatArrayOf(hue, ss, vv))
         return (a shl 24) or (rgb and 0xFFFFFF)
     }
 
@@ -66,6 +72,8 @@ object Palette {
     fun themeRes(ctx: Context): Int = when (val k = Prefs.color(ctx)) {
         "206" -> R.style.AppTheme
         "white" -> R.style.Accent_White
+        "red" -> R.style.Accent_Red
+        "violet" -> R.style.Accent_Violet
         else -> ctx.resources.getIdentifier("Accent.H%02d".format(k.removePrefix("h").toIntOrNull() ?: 1),
             "style", ctx.packageName).takeIf { it != 0 } ?: R.style.AppTheme
     }

@@ -72,9 +72,24 @@ object LedColor {
     }
 
     /** Couleur LED pour un réglage (« h13 », « white »…) et un ajustement de teinte en degrés. */
+    /**
+     * Couleurs des préréglages calibrées à l'œil sur l'autoradio de test (écran et LED côte à côte).
+     * Elles priment sur le calcul ci-dessous quand le curseur d'ajustement est à 0.
+     */
+    private val CALIBRATED = mapOf(
+        "red" to 0xFF0600,    // l'écran ne sait pas faire un rouge pur : il tire un peu vers l'orange
+        "h4" to 0xFF3000,     // ambre
+        "h13" to 0xFFFF00,    // vert : l'écran le rend vert pomme
+        "h18" to 0x30FF80,    // cyan : un peu de rouge pour l'éclaircir
+        "violet" to 0xB010FF, // violet-lilas (l'écran affiche le violet pur à 280° en lilas)
+        "h33" to 0xFF1838,    // rose clair
+        // bleu (h21) : la valeur calculée convient (#0039FF)
+    )
+
     fun forKey(key: String, adjustDeg: Int = 0): Int {
+        if (adjustDeg == 0) CALIBRATED[key]?.let { return it or 0xFF000000.toInt() }
         val white = key == "white"
-        val hue = (key.removePrefix("h").toIntOrNull() ?: 1) * 10.0
+        val hue = Palette.PURE[key]?.toDouble() ?: ((key.removePrefix("h").toIntOrNull() ?: 1) * 10.0)
         val seen = if (white) Color.WHITE
             else Color.HSVToColor(floatArrayOf((((apparentHue(hue) + adjustDeg) % 360 + 360) % 360).toFloat(), 1f, 1f))
         fun lin(v: Int) = Math.pow(v / 255.0, 2.2)

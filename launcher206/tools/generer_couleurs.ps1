@@ -31,7 +31,7 @@ function Write-Style([string]$name, [double]$hue, [double]$satFactor) {
     foreach ($k in $roles.Keys) {
         $s, $v, $a = $roles[$k]
         if ($k -eq 'c_accent' -and $satFactor -eq 0) { $v = 0.92 }   # blanc : un peu moins éclatant
-        "        <item name=`"$k`">#$a$(Convert-Hsv $hue ($s * $satFactor) $v)</item>"
+        "        <item name=`"$k`">#$a$(Convert-Hsv $hue ([math]::Min(1.0, $s * $satFactor)) $v)</item>"
     }
     "    </style>"
 }
@@ -41,6 +41,11 @@ $out = @('<?xml version="1.0" encoding="utf-8"?>',
          '<resources>')
 for ($i = 0; $i -lt 36; $i++) { $out += Write-Style ("Accent.H{0:D2}" -f $i) ($i * 10) 1 }
 $out += Write-Style "Accent.White" 0 0
+# Rouge pur (préréglage « Rouge ») : le rouge 0° habituel contient un peu de vert,
+# qui le fait paraître orange sur l'écran de l'autoradio. Saturation poussée à 100 %.
+$out += Write-Style "Accent.Red" 0 (1 / 0.88)
+# Violet pur (préréglage « Violet ») : même raison, le violet habituel paraît mauve.
+$out += Write-Style "Accent.Violet" 280 (1 / 0.88)
 $out += '</resources>'
 $file = Join-Path $PSScriptRoot "..\app\src\main\res\values\accent_themes.xml"
 [IO.File]::WriteAllText($file, ($out -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))

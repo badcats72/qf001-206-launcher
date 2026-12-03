@@ -104,7 +104,7 @@ Touch the car outline at the top of the fuel screen to open the **Customise** me
 |---|---|
 | Language | Français or English |
 | Colour | 206 orange (default), red, amber, green, cyan, blue, purple, pink, white, or any hue on the free colour bar. The whole interface follows, status bar included |
-| Button LEDs | Keep the colour set in the unit's settings, or follow the interface colour (the RGB LEDs of the unit's buttons). With "206 orange", the unit's own LED colour is kept. LEDs do not render colours like the screen (here the green LED is about 4.5 times brighter than the red one): the launcher converts the colour, and an "Adjust LEDs" bar fine-tunes the hue, remembered for each colour |
+| Button LEDs | Keep the colour set in the unit's settings, or follow the interface colour (the RGB LEDs of the unit's buttons). With "206 orange", the unit's own LED colour is kept. LEDs do not render colours like the screen (here the green LED is about 4.5 times brighter than the red one): each preset colour was calibrated by eye on the tested unit (LEDs next to the screen), and an "Adjust LEDs" bar fine-tunes the hue, remembered for each colour |
 | Car outline | 206, 206 CC, 206 SW or 206 Sedan (shown on the home screen and the fuel screen) |
 | Text under the outline | Free text, e.g. `PEUGEOT 206 1.4 HDI` |
 | Status bar | With or without the clock |

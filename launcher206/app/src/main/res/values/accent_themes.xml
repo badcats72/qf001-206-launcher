@@ -482,4 +482,30 @@
         <item name="c_panel">#FF0B0B0B</item>
         <item name="c_panel_light">#FF171717</item>
     </style>
+    <style name="Accent.Red" parent="AppTheme">
+        <item name="c_accent">#FFFF0000</item>
+        <item name="c_accent_dim">#FF6B0000</item>
+        <item name="c_accent_soft">#66FF0000</item>
+        <item name="c_accent_dark">#FFA80606</item>
+        <item name="c_ghost">#10FF0000</item>
+        <item name="c_stroke">#FF2E0606</item>
+        <item name="c_lcd">#FF130101</item>
+        <item name="c_text">#FFF2D7D7</item>
+        <item name="c_text_dim">#FF8A5B5B</item>
+        <item name="c_panel">#FF0B0606</item>
+        <item name="c_panel_light">#FF170F0F</item>
+    </style>
+    <style name="Accent.Violet" parent="AppTheme">
+        <item name="c_accent">#FFAA00FF</item>
+        <item name="c_accent_dim">#FF47006B</item>
+        <item name="c_accent_soft">#66AA00FF</item>
+        <item name="c_accent_dark">#FF7206A8</item>
+        <item name="c_ghost">#10AA00FF</item>
+        <item name="c_stroke">#FF21062E</item>
+        <item name="c_lcd">#FF0D0113</item>
+        <item name="c_text">#FFE9D7F2</item>
+        <item name="c_text_dim">#FF7A5B8A</item>
+        <item name="c_panel">#FF09060B</item>
+        <item name="c_panel_light">#FF140F17</item>
+    </style>
 </resources>
