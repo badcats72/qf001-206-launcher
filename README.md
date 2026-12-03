@@ -83,7 +83,7 @@ Done once on the unit's screen, about 10 minutes: see the step-by-step guide **[
 .\connecter.ps1 -Ip xxx.xxx.x.x                         # the unit's IP address
 .\audit.ps1                                             # read-only: what is on the unit
 .\sauvegarde.ps1                                        # DO THIS FIRST: backs up the unit's settings
-.\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
+.\deployer.ps1 -Apk .\206-launcher-v1.1.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
 .\menage.ps1                                            # optional: lists the useless stock apps; -Appliquer disables them
 .\boutons.ps1                                           # optional: reassigns BAND / MODE / CALL (-GarderAppel keeps CALL)
 ```

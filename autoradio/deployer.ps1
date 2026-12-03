@@ -4,7 +4,7 @@
 #   .\deployer.ps1                 compile + installe + autorisations + définit comme écran d'accueil
 #   .\deployer.ps1 -Freeform       active en plus les fenêtres libres (Waze dans son cadre) puis redémarre
 #   .\deployer.ps1 -SansCompiler   réinstalle l'APK déjà compilé
-#   .\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   installe l'APK téléchargé (Releases), sans compiler
+#   .\deployer.ps1 -Apk .\206-launcher-vX.Y.apk -Freeform   installe l'APK téléchargé (Releases), sans compiler
 param([switch]$Freeform, [switch]$SansCompiler, [switch]$PasAccueil, [string]$Apk)
 . "$PSScriptRoot\commun.ps1"
 $s = Get-AutoradioSerial

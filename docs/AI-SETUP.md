@@ -57,7 +57,7 @@ If `config_service` or `mcu_service` is missing, this is not a QF unit: the laun
 ## Step 4. Install the launcher
 
 ```powershell
-.\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform
+.\deployer.ps1 -Apk .\206-launcher-v1.1.apk -Freeform
 ```
 
 (Without `-Apk`, it builds from `launcher206/` first.) What it does, with the manual equivalent:
