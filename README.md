@@ -2,7 +2,7 @@
 
 A custom home screen and a set of ADB scripts for the cheap Android head units built on the **QF001** platform
 (Unisoc **UIS7862s**, 1024x600 screen, sold as Hizpo, ROCO K706 and many other names).
-Made for a **Peugeot 206cc 2.0 16V**, but the launcher works in any car fitted with this kind of unit.
+Made for **Peugeot 206**, but the launcher works in any car fitted with this kind of unit.
 
 > [!IMPORTANT]
 > **Built by an AI, meant to be installed with an AI.**
@@ -19,15 +19,17 @@ Made for a **Peugeot 206cc 2.0 16V**, but the launcher works in any car fitted w
 | **Customise menu** | **Customise menu (continued)** |
 | <a href="images/customise-menu.png"><img src="images/customise-menu.png" width="420" alt="Customise menu"></a> | <a href="images/customise-menu-2.png"><img src="images/customise-menu-2.png" width="420" alt="Customise menu, continued"></a> |
 
-Real screenshots of the unit (1024x600). The GPS position, fuel log and maintenance history are fake, set for the screenshots. The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution. The interface is in French or English (Customise menu).
+**The interface is available in English and French** (Customise menu).
+
+Real screenshots of the unit (1024x600). The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution.
 
 ## Why
 
-The stock launcher is a generic one made for every car: a fake speedometer, a weather widget, a tiny map preview and four app shortcuts. What I actually use while driving is **Waze, big**, and **Spotify, small**. The unit also announces "Android 14" while it really runs **Android 10**, ships with a dozen useless apps, and its physical GPS button opens Google Maps.
+The stock launcher is a generic one made for every car: a speedometer, a weather widget, a tiny map preview and four app shortcuts. What I actually use while driving is **Waze, big**, and **Spotify, small**. The unit also ships with a dozen useless apps.
 
 ## What the launcher does
 
-Black interface, with a red-orange accent taken from the 206's climate control display (other colours available, see [Customising](#customising)).
+Black interface, with the red-orange of the 206's dashboard lighting (instruments, clock and trip display, climate control) (other colours available, see [Customising](#customising)).
 
 - **Waze in a large frame** on the home screen (a free-form window), started by itself when the unit boots or wakes up (ignition back on). A "close Waze" square (press twice).
 - **Compact Spotify strip**: cover, title, artist, progress. Spotify is started in the background with the ignition. No on-screen controls: the steering wheel and the unit's buttons already do that.
@@ -38,12 +40,12 @@ Black interface, with a red-orange accent taken from the 206's climate control d
 
   | Button | Stock | Now |
   |---|---|---|
-  | GPS | Google Maps | Waze, in its frame on the home screen |
+  | GPS | the navigation app, full screen | the navigation app in its frame on the home screen |
   | BAND | FM radio | Spotify full screen (press again: home) |
   | MODE | source switch | YouTube ↔ Twitch |
   | CALL | phone | GPS reset |
 
-- **GPS reset** without rebooting: by long-pressing the GPS icon, with the CALL button, or automatically when the GPS chip has seen no satellite at all for three minutes (then less and less often, so a chip that is searching is left alone).
+- **GPS reset** without rebooting, on demand: long press on the GPS icon of the status bar, or the CALL button.
 - **App drawer**: long press to add an app to the shortcuts or to hide it from the list.
 - **Customise menu**: touch the car outline on the fuel screen. Colour, car outline, clock, navigation app, music player.
 
@@ -57,8 +59,12 @@ Other QF001 units should behave the same, but are not tested. If you try one, pl
 
 ## What you need
 
-- A Windows PC with PowerShell, the [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (ADB) in `%LOCALAPPDATA%\Android\platform-tools`. A JDK 17 or newer only if you build the app yourself.
-- The unit and the PC on the **same Wi-Fi network**.
+**The easy way:** a Windows PC and an AI assistant such as **Claude** (Claude Code). Send it this page with the intention of installing the launcher on your head unit: it tells you what to do, step by step, and **installs the tools it needs itself** (ADB, and a Java JDK if it builds the app). PowerShell is already part of Windows.
+
+In detail, the setup uses:
+
+- A Windows PC with PowerShell (built into Windows) and the [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (ADB) in `%LOCALAPPDATA%\Android\platform-tools`. A JDK 17 or newer only to build the app yourself.
+- The unit and the PC on the **same Wi-Fi network** (a phone hotspot works).
 
 ### Turning on wireless ADB
 
@@ -74,7 +80,7 @@ Done once on the unit's screen, about 10 minutes: see the step-by-step guide **[
 **By hand:** get the scripts (`Code` > `Download ZIP` on this page, folder `autoradio`) and the APK from the [Releases](../../releases/latest) (`206-launcher-vX.apk`), put the APK in the `autoradio` folder, then:
 
 ```powershell
-.\connecter.ps1 -Ip 192.168.x.x                         # the unit's IP address
+.\connecter.ps1 -Ip xxx.xxx.x.x                         # the unit's IP address
 .\audit.ps1                                             # read-only: what is on the unit
 .\sauvegarde.ps1                                        # DO THIS FIRST: backs up the unit's settings
 .\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   # installs, grants permissions, sets as home (then reboots)

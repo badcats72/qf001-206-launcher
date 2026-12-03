@@ -35,7 +35,7 @@ Done once, it takes about 10 minutes. Tested on a Hizpo 7" (QF001, Unisoc UIS786
 
 ## 3. Find the unit's IP address
 
-On the unit: **Settings > Wi-Fi**, touch the connected network. Note the IP address, e.g. `192.168.43.120`.
+On the unit: **Settings > Wi-Fi**, touch the connected network. Note its IP address: four numbers separated by dots (written `xxx.xxx.x.x` below).
 *(Or look for the unit in your phone hotspot's / router's list of connected devices.)*
 
 ## 4. Connect from the PC
@@ -43,13 +43,13 @@ On the unit: **Settings > Wi-Fi**, touch the connected network. Note the IP addr
 In PowerShell, from the project's `autoradio` folder:
 
 ```powershell
-.\connecter.ps1 -Ip 192.168.43.120
+.\connecter.ps1 -Ip xxx.xxx.x.x
 ```
 
 or directly:
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\platform-tools\adb.exe" connect 192.168.43.120:5555
+& "$env:LOCALAPPDATA\Android\platform-tools\adb.exe" connect xxx.xxx.x.x:5555
 ```
 
 The first time, the unit shows **"Allow USB debugging?"**: tick **Always allow from this computer** and press **Allow**.
@@ -60,7 +60,7 @@ Check:
 & "$env:LOCALAPPDATA\Android\platform-tools\adb.exe" devices
 ```
 
-The unit must be listed as `192.168.43.120:5555  device`.
+The unit must be listed as `xxx.xxx.x.x:5555  device`.
 
 ## After a sleep or a reboot
 

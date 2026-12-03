@@ -60,9 +60,6 @@ class StatusBarOverlay(private val service: AccessibilityService) {
     private var gpsVisible = 0
     private var gpsLastStatus = 0L
     private var gpsLowSince = 0L
-    private var lastAutoReset = -3_600_000L
-    private var gpsBlindSince = 0L
-    private var autoResetDelay = 600_000L
     private val gnssCallback = object : android.location.GnssStatus.Callback() {
         override fun onStarted() { gpsEngineOn = true; gpsLowSince = 0L }
         override fun onStopped() { gpsEngineOn = false }
@@ -312,21 +309,11 @@ class StatusBarOverlay(private val service: AccessibilityService) {
         }
         gpsText.text = gpsUsed.toString()
         val color = when {
-            gpsUsed >= 4 -> { gpsLowSince = 0L; gpsBlindSince = 0L; autoResetDelay = 600_000L; accent }
+            gpsUsed >= 4 -> { gpsLowSince = 0L; accent }
             else -> {
+                // Pas de réinitialisation automatique : elle se fait à la demande seulement
+                // (appui long sur l'icône GPS, ou bouton APPEL).
                 if (gpsLowSince == 0L) gpsLowSince = now
-                // Réinitialisation automatique SEULEMENT si la puce ne voit plus AUCUN satellite
-                // depuis 3 min (puce bloquée). S'il en voit quelques-uns, elle est en train de
-                // chercher : la réinitialiser la ferait repartir de zéro (ancien bug : une
-                // réinitialisation toutes les 10 min empêchait de trouver une position).
-                // Attente entre deux tentatives : 10 min, puis 20, 40, 60 min max.
-                if (gpsVisible == 0) { if (gpsBlindSince == 0L) gpsBlindSince = now } else gpsBlindSince = 0L
-                if (gpsBlindSince != 0L && now - gpsBlindSince > 180_000 && now - lastAutoReset > autoResetDelay) {
-                    lastAutoReset = now
-                    gpsBlindSince = 0L
-                    autoResetDelay = (autoResetDelay * 2).coerceAtMost(3_600_000L)
-                    GpsTools.reset(ctx, tr(" (aucun satellite visible depuis 3 min)", " (no satellite seen for 3 min)"))
-                }
                 if (now - gpsLowSince > 30_000) ctx.getColor(R.color.danger) else ctx.getColor(R.color.warning)
             }
         }

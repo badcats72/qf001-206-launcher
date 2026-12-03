@@ -1,8 +1,8 @@
 ﻿# Connexion ADB Wi-Fi à l'autoradio
 # Usage :
-#   .\connecter.ps1 -Ip 192.168.43.120                 (port 5555 par défaut)
-#   .\connecter.ps1 -Ip 192.168.43.120 -Port 37215     (port affiché par "Débogage sans fil")
-#   .\connecter.ps1 -Ip 192.168.43.120 -PairPort 41234 -Code 123456 -Port 37215
+#   .\connecter.ps1 -Ip xxx.xxx.x.x                 (port 5555 par défaut)
+#   .\connecter.ps1 -Ip xxx.xxx.x.x -Port 37215     (port affiché par "Débogage sans fil")
+#   .\connecter.ps1 -Ip xxx.xxx.x.x -PairPort 41234 -Code 123456 -Port 37215
 #       (Android 11+ : appairage avec le code de "Associer l'appareil avec un code")
 param(
     [Parameter(Mandatory = $true)][string]$Ip,
