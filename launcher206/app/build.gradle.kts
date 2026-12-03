@@ -13,7 +13,7 @@ android {
         // d'allumer / éteindre le Wi-Fi (bouton Wi-Fi de la barre). Appli perso installée par ADB.
         targetSdk = 28
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0"
     }
 
     buildTypes {
