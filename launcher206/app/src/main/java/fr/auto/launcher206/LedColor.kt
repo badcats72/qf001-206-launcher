@@ -21,23 +21,28 @@ object LedColor {
     /** Couleur des LED réglée dans l'autoradio (celle des Paramètres), lue au premier usage. */
     fun factoryColor(): Int? = SysProps.get("persist.sys.color.light.value").toIntOrNull()
 
+    private var mcu: Any? = null
+    private var method: java.lang.reflect.Method? = null
+
     /** Envoie une couleur aux LED. Renvoie false si l'autoradio ne le permet pas. */
-    fun send(ctx: Context, color: Int, animated: Boolean = false): Boolean = try {
-        val mcu = ctx.applicationContext.getSystemService("mcu_service")
-            ?: throw IllegalStateException("mcu_service introuvable")
+    fun send(ctx: Context, color: Int, animated: Boolean = false, trace: Boolean = true): Boolean = try {
+        val m = mcu ?: (ctx.applicationContext.getSystemService("mcu_service")
+            ?: throw IllegalStateException("mcu_service introuvable")).also { mcu = it }
+        val f = method ?: m.javaClass.getMethod("RPC_SendSetQicaideng", ByteArray::class.java, Int::class.javaPrimitiveType)
+            .also { method = it }
         val data = byteArrayOf(Color.red(color).toByte(), Color.green(color).toByte(),
             Color.blue(color).toByte(), (if (animated) 1 else 0).toByte())
-        mcu.javaClass.getMethod("RPC_SendSetQicaideng", ByteArray::class.java, Int::class.javaPrimitiveType)
-            .invoke(mcu, data, data.size)
-        Log.i(TAG, "LED -> #%06X".format(color and 0xFFFFFF))
-        // Trace (diagnostic) : dernière couleur envoyée
-        Prefs.prefs(ctx).edit().putString("led_last", "#%06X @%d".format(color and 0xFFFFFF, System.currentTimeMillis() / 1000)).apply()
+        f.invoke(m, data, data.size)
+        if (trace) {
+            Log.i(TAG, "LED -> #%06X".format(color and 0xFFFFFF))
+            // Trace (diagnostic) : dernière couleur envoyée
+            Prefs.prefs(ctx).edit().putString("led_last", "#%06X @%d".format(color and 0xFFFFFF, System.currentTimeMillis() / 1000)).apply()
+        }
         true
     } catch (e: Throwable) {
         Log.w(TAG, "LED : échec ${e.javaClass.simpleName} ${e.cause ?: e.message}")
         false
     }
-
     /**
      * Couleur des LED pour le réglage du lanceur :
      *  - « Orange 206 » : la couleur réglée dans l'autoradio (ton profil, inchangé) ;
@@ -103,13 +108,76 @@ object LedColor {
     fun adjust(ctx: Context, key: String) = Prefs.prefs(ctx).getInt("led_adj_$key", 0)
     fun setAdjust(ctx: Context, key: String, v: Int) = Prefs.prefs(ctx).edit().putInt("led_adj_$key", v).apply()
 
-    /** Applique la couleur du thème si l'option « LED des boutons » est active. */
-    fun applyTheme(ctx: Context) {
-        if (!Prefs.ledFollow(ctx)) return
-        forTheme(ctx)?.let { send(ctx, it) }
+    /**
+     * Couleur LED d'une teinte quelconque (0 à 360°, échelle des teintes de l'écran) :
+     * interpolation entre les couleurs calibrées à l'œil. Sert au mode Perso et à l'arc-en-ciel.
+     */
+    private val HUE_LED = listOf(
+        0.0 to 0xFF0600, 40.0 to 0xFF3000, 130.0 to 0xFFFF00, 180.0 to 0x30FF80,
+        210.0 to 0x0039FF, 280.0 to 0xB010FF, 330.0 to 0xFF1838, 360.0 to 0xFF0600,
+    )
+
+    fun forHue(hue: Double): Int {
+        val h = ((hue % 360) + 360) % 360
+        for (i in 1 until HUE_LED.size) {
+            val (h0, c0) = HUE_LED[i - 1]; val (h1, c1) = HUE_LED[i]
+            if (h <= h1) {
+                val t = (h - h0) / (h1 - h0)
+                fun mix(s: Int) = ((c0 shr s and 0xFF) * (1 - t) + (c1 shr s and 0xFF) * t).toInt()
+                return Color.rgb(mix(16), mix(8), mix(0))
+            }
+        }
+        return HUE_LED[0].second or 0xFF000000.toInt()
+    }
+
+    /** Couleur « Défaut » : celle réglée dans les Paramètres de l'autoradio. */
+    fun defaultColor(ctx: Context): Int? = Prefs.ledOriginal(ctx) ?: factoryColor()
+
+    /**
+     * Applique le mode LED choisi (au réveil, au changement de couleur, depuis le menu).
+     * « Défaut » ne renvoie rien de lui-même (l'autoradio remet sa couleur au démarrage),
+     * sauf [force] (on vient de choisir « Défaut » dans le menu).
+     */
+    fun apply(ctx: Context, force: Boolean = false) {
+        val mode = Prefs.ledMode(ctx)
+        if (mode != "rainbow") Rainbow.stop()
+        when (mode) {
+            "theme" -> forTheme(ctx)?.let { send(ctx, it) }
+            "custom" -> send(ctx, forHue(Prefs.ledCustomHue(ctx).toDouble()))
+            "breath" -> send(ctx, defaultColor(ctx) ?: Color.RED, animated = true)
+            "rainbow" -> Rainbow.start(ctx)
+            else -> if (force) defaultColor(ctx)?.let { send(ctx, it) }
+        }
+    }
+
+    /** Ancien nom. */
+    fun applyTheme(ctx: Context) = apply(ctx)
+
+    /**
+     * Arc-en-ciel : le lanceur fait défiler les teintes sans éteindre les LED entre deux couleurs
+     * (le mode animé de l'autoradio, lui, fait une « respiration »). Tour complet en ~15 s.
+     */
+    object Rainbow {
+        private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        private var hue = 0.0
+        private var app: Context? = null
+        private val step = object : Runnable {
+            override fun run() {
+                val c = app ?: return
+                send(c, forHue(hue), trace = false)
+                hue = (hue + 3) % 360
+                handler.postDelayed(this, 125)
+            }
+        }
+        val running get() = app != null
+        fun start(ctx: Context) {
+            if (running) return
+            app = ctx.applicationContext
+            handler.post(step)
+        }
+        fun stop() { app = null; handler.removeCallbacks(step) }
     }
 }
-
 /** Test par ADB : am broadcast -n fr.auto.launcher206/.LedTest --ei color 0x00FF00 (DUMP requis). */
 class LedTest : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {

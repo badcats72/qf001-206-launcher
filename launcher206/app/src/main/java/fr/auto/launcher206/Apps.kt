@@ -76,14 +76,23 @@ object Prefs {
     /** Bandeau musique : Spotify seulement (false) ou n'importe quel lecteur (true). */
     fun musicAny(ctx: Context) = sp(ctx).getBoolean("music_any", false)
     fun setMusicAny(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("music_any", v).apply()
-    /** LED des boutons de l'autoradio : suivent la couleur de l'interface. */
-    fun ledFollow(ctx: Context) = sp(ctx).getBoolean("led_follow", false)
-    fun setLedFollow(ctx: Context, v: Boolean) {
-        val e = sp(ctx).edit().putBoolean("led_follow", v)
-        // Première activation : on retient la couleur LED réglée dans l'autoradio (pour la remettre)
-        if (v && !sp(ctx).contains("led_original")) LedColor.factoryColor()?.let { e.putInt("led_original", it) }
+    /**
+     * LED des boutons de l'autoradio :
+     *  « default » couleur réglée dans les Paramètres de l'autoradio, « theme » couleur de l'interface,
+     *  « custom » couleur choisie à part, « rainbow » arc-en-ciel continu, « breath » respiration (mode de l'autoradio).
+     */
+    fun ledMode(ctx: Context): String = sp(ctx).getString("led_mode", null)
+        ?: if (sp(ctx).getBoolean("led_follow", false)) "theme" else "default"   // ancien réglage
+    fun setLedMode(ctx: Context, v: String) {
+        val e = sp(ctx).edit().putString("led_mode", v)
+        // Premier changement : on retient la couleur LED réglée dans l'autoradio (pour la remettre)
+        if (v != "default" && !sp(ctx).contains("led_original")) LedColor.factoryColor()?.let { e.putInt("led_original", it) }
         e.apply()
     }
+    fun ledFollow(ctx: Context) = ledMode(ctx) == "theme"
+    /** Teinte de la couleur « Perso » des LED (0 à 359). */
+    fun ledCustomHue(ctx: Context) = sp(ctx).getInt("led_custom_hue", 0)
+    fun setLedCustomHue(ctx: Context, v: Int) = sp(ctx).edit().putInt("led_custom_hue", v).apply()
     fun ledOriginal(ctx: Context): Int? = if (sp(ctx).contains("led_original")) sp(ctx).getInt("led_original", 0) else null
 }
 

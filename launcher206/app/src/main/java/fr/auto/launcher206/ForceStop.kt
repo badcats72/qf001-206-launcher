@@ -162,6 +162,8 @@ class ForceStopService : AccessibilityService() {
         handler.removeCallbacks(wakeWatch)
         handler.postDelayed(wakeWatch, 2000)
         KeyActions.start(this)   // boutons physiques BAND / MODE / APPEL
+        // LED en arc-en-ciel : l'animation vit dans ce processus, on la relance s'il a redémarré
+        handler.postDelayed({ if (Prefs.ledMode(this) == "rainbow") LedColor.apply(this) }, 3000)
         // Démarrage de l'autoradio : même traitement qu'un réveil
         if (SystemClock.elapsedRealtime() < 180_000) onWake()
     }

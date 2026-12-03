@@ -91,15 +91,69 @@ class PersonalizeActivity : Activity() {
 
         // ---- LED des boutons de l'autoradio ----
         page.addView(section(tr("LED DES BOUTONS DE L'AUTORADIO", "HEAD UNIT BUTTON LEDS")))
-        page.addView(choiceRow(listOf(tr("Couleur des Paramètres", "Unit's own colour") to false, tr("Suivre la couleur de l'écran", "Follow the screen colour") to true), Prefs.ledFollow(this)) { follow ->
-            Prefs.setLedFollow(this, follow)
-            if (follow) LedColor.applyTheme(this)
-            else (Prefs.ledOriginal(this) ?: LedColor.factoryColor())?.let { LedColor.send(this, it) }   // ton réglage d'origine
+        val ledMode = Prefs.ledMode(this)
+        val isRgb = ledMode == "rainbow" || ledMode == "breath"
+        page.addView(choiceRow(listOf(
+            tr("Défaut", "Default") to "default",
+            tr("Thème", "Theme") to "theme",
+            tr("Perso", "Custom") to "custom",
+            "RGB" to "rgb",
+        ), if (isRgb) "rgb" else ledMode) { m ->
+            Prefs.setLedMode(this, if (m == "rgb") Prefs.prefs(this).getString("led_rgb_style", "rainbow")!! else m)
+            LedColor.apply(this, force = true)
         })
         page.addView(TextView(this).apply {
-            text = tr("« Orange 206 » garde la couleur LED réglée dans les Paramètres de l'autoradio.", "\"206 Orange\" keeps the LED colour set in the unit's settings.")
+            text = when {
+                ledMode == "theme" -> tr("Les LED prennent la couleur de l'interface (« Orange 206 » : la couleur des Paramètres).",
+                    "The LEDs take the interface colour (\"206 Orange\": the unit's own colour).")
+                ledMode == "custom" -> tr("Couleur des LED choisie à part, quelle que soit la couleur de l'interface.",
+                    "LED colour chosen separately, whatever the interface colour.")
+                isRgb -> tr("Les LED changent de couleur en continu.", "The LEDs keep changing colour.")
+                else -> tr("Couleur réglée dans les Paramètres de l'autoradio.", "Colour set in the unit's settings.")
+            }
             textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
         })
+        // Perso : barre de couleur des LED, indépendante de l'interface (aperçu en direct sur les LED)
+        if (ledMode == "custom") {
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
+            row.addView(TextView(this).apply {
+                text = tr("COULEUR DES LED", "LED COLOUR")
+                Fonts.asLabel(this, 11f, themed(R.color.text_dim))
+            }, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val dot = View(this)
+            var lastSend = 0L
+            val bar = SeekBar(this).apply {
+                max = 359
+                progress = Prefs.ledCustomHue(this@PersonalizeActivity)
+                progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 0.9f, 1f)) }).apply { cornerRadius = dp(6).toFloat() }
+                thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                        dot.background = circle(Color.HSVToColor(floatArrayOf(p.toFloat(), 0.9f, 1f)), false)
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (user && now - lastSend > 120) { lastSend = now; LedColor.send(this@PersonalizeActivity, LedColor.forHue(p.toDouble()), trace = false) }
+                    }
+                    override fun onStartTrackingTouch(s: SeekBar) {}
+                    override fun onStopTrackingTouch(s: SeekBar) {
+                        Prefs.setLedCustomHue(this@PersonalizeActivity, s.progress)
+                        LedColor.apply(this@PersonalizeActivity)
+                    }
+                })
+            }
+            dot.background = circle(Color.HSVToColor(floatArrayOf(bar.progress.toFloat(), 0.9f, 1f)), false)
+            row.addView(bar, LinearLayout.LayoutParams(0, dp(40), 1f))
+            row.addView(dot, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(14) })
+            page.addView(row)
+        }
+        // RGB : arc-en-ciel (le lanceur fait défiler les couleurs) ou respiration (mode de l'autoradio)
+        if (isRgb) {
+            page.addView(choiceRow(listOf(tr("Arc-en-ciel", "Rainbow") to "rainbow", tr("Respiration", "Breathing") to "breath"), ledMode) { st ->
+                Prefs.prefs(this).edit().putString("led_rgb_style", st).apply()
+                Prefs.setLedMode(this, st)
+                LedColor.apply(this, force = true)
+            }.apply { setPadding(0, dp(8), 0, 0) })
+        }
         // Ajustement fin : les LED ne rendent pas les couleurs comme l'écran
         if (Prefs.ledFollow(this) && cur != "206") {
             val adjRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
@@ -198,7 +252,7 @@ class PersonalizeActivity : Activity() {
     private fun choose(colorKey: String) {
         if (colorKey == Prefs.color(this)) return
         Prefs.setColor(this, colorKey)
-        LedColor.applyTheme(this)   // LED des boutons, si l'option est active
+        LedColor.apply(this)   // LED des boutons, selon leur mode
         recreate()   // la page se redessine dans la nouvelle couleur
     }
 
