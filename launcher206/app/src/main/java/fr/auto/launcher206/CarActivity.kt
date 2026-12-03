@@ -340,10 +340,10 @@ class CarActivity : Activity() {
                 tr("Conso de ce plein : ${f1(value)} L/100\n", "This fill-up: ${f1(value)} L/100\n") +
                 tr("Ta moyenne habituelle : ${f1(ref)} L/100\n\n", "Your usual average: ${f1(ref)} L/100\n\n") +
                 (if (low)
-                    tr("C'est nettement plus bas que d'habitude. Un plein (ou un plein partiel) a peut-être été oublié, ", "This is much lower than usual. A fill-up (or a partial one) may have been forgotten,") +
+                    tr("C'est nettement plus bas que d'habitude. Un plein (ou un plein partiel) a peut-être été oublié, ", "This is much lower than usual. A fill-up (or a partial one) may have been forgotten, ") +
                     tr("ou le compteur partiel n'a pas été remis à zéro.", "or the trip counter was not reset.")
                 else
-                    tr("C'est nettement plus haut que d'habitude. Un plein partiel a peut-être été oublié, ", "This is much higher than usual. A partial fill-up may have been forgotten,") +
+                    tr("C'est nettement plus haut que d'habitude. Un plein partiel a peut-être été oublié, ", "This is much higher than usual. A partial fill-up may have been forgotten, ") +
                     tr("ou le plein précédent n'était pas jusqu'au déclic.", "or the previous fill-up did not go up to the click.")) +
                 tr("\n\nSi la valeur est réelle (embouteillages, longue attente moteur allumé…), garde-la.", "\n\nIf the value is real (traffic jams, long idling…), keep it.")
             )
@@ -482,7 +482,7 @@ class CarActivity : Activity() {
             e.price?.let { values[2].append(toInput(it)) }
         }
         full = e?.full ?: true
-        formTitle.text = if (e == null) tr("PLEIN EFFECTUÉ", "FILL-UP DONE") else tr("MODIFIER · ", "EDIT ·") + fmtDate.format(Date(e.time))
+        formTitle.text = if (e == null) tr("PLEIN EFFECTUÉ", "FILL-UP DONE") else tr("MODIFIER · ", "EDIT · ") + fmtDate.format(Date(e.time))
         formError.text = ""
         setActive(0)
         overlay.visibility = View.VISIBLE

@@ -173,7 +173,7 @@ class MaintenanceActivity : Activity() {
         cellText(r, 0, 0).apply { text = MaintStore.displayName(m.name); setTextColor(col(R.color.text)) }
         cellText(r, 0, 1).apply {
             text = listOfNotNull(m.everyKm?.let { km(it.toDouble()) }, m.everyMonths?.let { tr("$it mois", "$it months") })
-                .joinToString(tr(" ou ", " or")).let { if (it.isEmpty()) tr("périodicité ?", "interval?") else tr("tous les $it", "every $it") }
+                .joinToString(tr(" ou ", " or ")).let { if (it.isEmpty()) tr("périodicité ?", "interval?") else tr("tous les $it", "every $it") }
             setTextColor(col(R.color.text_dim))
         }
         cellText(r, 1, 0).apply {
@@ -190,8 +190,8 @@ class MaintenanceActivity : Activity() {
         cellText(r, 2, 1).apply {
             text = when (st.state) {
                 MaintState.UNKNOWN -> if (m.lastTime == null && m.lastKm == null) tr("✎ pour indiquer la dernière fois", "✎ to enter the last time") else ""
-                MaintState.OVERDUE -> tr("⚠ dépassé ", "⚠ overdue") + remaining(st, overdue = true)
-                MaintState.SOON -> tr("bientôt : ", "soon:") + remaining(st, overdue = false)
+                MaintState.OVERDUE -> tr("⚠ dépassé ", "⚠ overdue ") + remaining(st, overdue = true)
+                MaintState.SOON -> tr("bientôt : ", "soon: ") + remaining(st, overdue = false)
                 MaintState.OK -> remaining(st, overdue = false)
             }
             setTextColor(col(when (st.state) {
@@ -209,12 +209,12 @@ class MaintenanceActivity : Activity() {
         // Dépassé : on n'affiche que l'échéance dépassée (« dépassé de 30 jours »),
         // pas celle qui reste à venir (sinon : « dépassé dans 4 480 km / de 30 jours »).
         val parts = mutableListOf<String>()
-        st.remainingKm?.let { if (!overdue || it < 0) parts.add((if (overdue) tr("de ", "by") else tr("dans ", "in")) + km(kotlin.math.abs(it))) }
+        st.remainingKm?.let { if (!overdue || it < 0) parts.add((if (overdue) tr("de ", "by ") else tr("dans ", "in ")) + km(kotlin.math.abs(it))) }
         st.remainingDays?.let {
             if (overdue && it >= 0) return@let
             val d = kotlin.math.abs(it)
             val t = if (d >= 60) tr("${d / 30} mois", "${d / 30} months") else tr("$d jours", "$d days")
-            parts.add((if (overdue) tr("de ", "by") else tr("dans ", "in")) + t)
+            parts.add((if (overdue) tr("de ", "by ") else tr("dans ", "in ")) + t)
         }
         return parts.joinToString(" / ")
     }
@@ -255,7 +255,7 @@ class MaintenanceActivity : Activity() {
             background = getDrawable(R.drawable.bg_button); setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
         }
-        fun renderDate() { dateBtn.text = tr("Date : ", "Date:") + (date?.let { fmtDate.format(Date(it)) } ?: tr("non renseignée  (toucher pour choisir)", "not set  (tap to choose)")) }
+        fun renderDate() { dateBtn.text = tr("Date : ", "Date: ") + (date?.let { fmtDate.format(Date(it)) } ?: tr("non renseignée  (toucher pour choisir)", "not set  (tap to choose)")) }
         renderDate()
         dateBtn.setOnClickListener {
             val c = Calendar.getInstance().apply { date?.let { timeInMillis = it } }

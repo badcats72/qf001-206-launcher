@@ -71,12 +71,15 @@ If `config_service` or `mcu_service` is missing, this is not a QF unit: the laun
 | Permissions | `pm grant fr.auto.launcher206 android.permission.<P>` for `WRITE_SECURE_SETTINGS`, `READ_LOGS`, `ACCESS_FINE_LOCATION`, `READ_PHONE_STATE` | `dumpsys package fr.auto.launcher206 \| grep granted=true` |
 | Home screen | `cmd package set-home-activity fr.auto.launcher206/.MainActivity` | Home button shows the launcher |
 | QF launcher + navigation app (GPS button) | `setprop persist.sys.qf.launcher fr.auto.launcher206`, `setprop persist.sys.maps fr.auto.launcher206`, `service call config_service 3 s16 launcher_default_app s16 fr.auto.launcher206`, `service call config_service 3 s16 navi_default_app s16 fr.auto.launcher206` | `getprop persist.sys.maps` |
+| Not killed before sleep | append `fr.auto.launcher206` to `/great/sleep/sleep_whitelist` (create `/great/sleep`, owner `system`, file mode 644) | `cat /great/sleep/sleep_whitelist` |
+| Back to home at wake-up | `setprop persist.sys.navi_boot true` ("start navigation at boot": at wake-up the unit opens the navigation app, i.e. the launcher) | `getprop persist.sys.navi_boot` |
 | Free-form windows (Waze in its frame), then reboot | `settings put global enable_freeform_support 1`, `settings put global force_resizable_activities 1` | after reboot, touching the frame opens Waze inside it |
 
 After the reboot, wireless ADB may be off again: redo step 2 of ADB-WIFI.md with the user if needed.
 
 Why these are needed:
 - The unit **clears the accessibility services at every boot**. With `WRITE_SECURE_SETTINGS`, the launcher turns its own service back on.
+- **Before every sleep** (ignition off), the unit force-stops every running app that is not in its whitelists (`android.qf.os.QFSleepWakeup.killAppsBeforeSleep`; lists: `/system/config/NotKillAppsBeforeSleep.ini`, read-only, and `/great/sleep/sleep_whitelist`, one process-name prefix per line, re-read at each sleep). A force-stopped launcher loses its accessibility service, so at wake-up whatever was on top (often a Settings screen) stays on screen. Hence the whitelist entry and `persist.sys.navi_boot`.
 - `READ_LOGS`: the unit filters the panel keys before Android, so the launcher reads them from the unit's log (step 6).
 - The QF system re-applies its own config at boot: launcher and navigation must also be written through `config_service` (code 3 = write, code 4 = read).
 
@@ -141,7 +144,8 @@ Re-enables the disabled apps, restores the stock launcher and navigation app (pr
 | Button LEDs | `McuManager.RPC_SendSetQicaideng(byte[]{r, g, b, animation}, 4)` on `mcu_service` (hosted by `com.qf.framework`), sent as MCU command 24 `[9, r, g, b, anim]`. Stored colour: `persist.sys.color.light.value` (re-sent at boot). On the tested unit, the green LED is ~4.5 times brighter than the red one |
 | Day / night | The system night mode follows the headlights (`persist.sys.dark_mode_headlight`) |
 | Battery voltage | `sys.qf.update_battery_power` (tenths of a volt); volume shown by the unit: `sys.media.vol` |
-| At wake-up | The unit restores the last navigation app and whatever task was on top (often Settings): the launcher brings itself back to the front |
+| At wake-up | The unit restores whatever task was on top (often Settings). With `persist.sys.navi_boot=true` it also opens the navigation app (`persist.sys.maps`, here the launcher). The launcher also brings itself back to the front if it was not force-stopped (sleep whitelist) |
+| ADB shell | Runs as **root** on the tested unit (`uid=0`): tell the user to keep the unit's Wi-Fi off when not needed |
 | Hidden APIs | `ActivityOptions.setLaunchWindowingMode` is blocked: put `android.activity.windowingMode` (5 = free-form) in the options bundle instead |
 | Verified boot | Locked: no RRO overlays, no system changes |
 

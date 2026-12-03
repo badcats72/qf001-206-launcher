@@ -54,6 +54,17 @@ if (-not $PasAccueil) {
     Invoke-Shell $s "setprop persist.sys.maps $pkg"
     Invoke-Shell $s "service call config_service 3 s16 launcher_default_app s16 $pkg" | Out-Null
     Invoke-Shell $s "service call config_service 3 s16 navi_default_app s16 $pkg" | Out-Null
+
+    # Réveil (contact remis) : sans ça, l'accueil ne revient pas toujours.
+    # 1. Avant chaque veille, l'autoradio arrête de force les applis qui ne sont pas dans ses listes
+    #    blanches (/system/config/NotKillAppsBeforeSleep.ini, non modifiable, et /great/sleep/sleep_whitelist).
+    #    Le lanceur arrêté = son service d'accessibilité coupé = plus de retour à l'accueil.
+    Write-Host "Réveil : le lanceur n'est plus arrêté avant la veille (liste blanche)"
+    Invoke-Shell $s "mkdir -p /great/sleep; grep -qx $pkg /great/sleep/sleep_whitelist 2>/dev/null || echo $pkg >> /great/sleep/sleep_whitelist; chown -R system:system /great/sleep; chmod 755 /great/sleep; chmod 644 /great/sleep/sleep_whitelist" | Out-Null
+    # 2. « Lancer la navigation au démarrage » : au réveil, l'autoradio ouvre l'appli de navigation
+    #    (= le lanceur, qui revient avec Waze dans son cadre).
+    Write-Host "Réveil : ouverture de la navigation (= l'accueil) au contact"
+    Invoke-Shell $s "setprop persist.sys.navi_boot true" | Out-Null
 }
 
 if ($Freeform) {

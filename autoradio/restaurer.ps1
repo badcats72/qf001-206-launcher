@@ -72,6 +72,16 @@ if (Test-Path "$Dossier\qf_launcher.txt") {
     if ($qf) { Invoke-Shell $s "setprop persist.sys.qf.launcher $qf" }
 }
 
+# 8 bis. Réveil : liste blanche de veille et « navigation au démarrage »
+Invoke-Shell $s "sed -i '/^fr.auto.launcher206$/d' /great/sleep/sleep_whitelist 2>/dev/null" | Out-Null
+$nb = "false"
+if (Test-Path "$Dossier\getprop.txt") {
+    $l = Get-Content "$Dossier\getprop.txt" | Where-Object { $_ -match '^\[persist\.sys\.navi_boot\]: \[(\w+)\]' } | Select-Object -First 1
+    if ($l -and $l -match '\[(\w+)\]$') { $nb = $Matches[1] }
+}
+Invoke-Shell $s "setprop persist.sys.navi_boot $nb" | Out-Null
+Write-Host "Navigation au démarrage : $nb"
+
 # 9. Configuration maison QF (relue au démarrage) : lanceur, navigation, volume par défaut
 if (Test-Path "$Dossier\qf_config.txt") {
     foreach ($l in Get-Content "$Dossier\qf_config.txt") {

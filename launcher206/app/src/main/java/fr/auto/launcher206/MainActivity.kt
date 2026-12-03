@@ -147,6 +147,7 @@ class MainActivity : Activity() {
         consoText = findViewById(R.id.consoText)
         dock = findViewById(R.id.dock)
         btnLaunchSpotify = findViewById(R.id.btnLaunchSpotify)
+        findViewById<TextView>(R.id.btnLaunchSpotifyText).text = tr("LANCER", "START")
         forceStopIcon = findViewById(R.id.forceStopIcon)
         forceStopButton = findViewById(R.id.forceStopButton)
         forceStopText = findViewById(R.id.forceStopText)
