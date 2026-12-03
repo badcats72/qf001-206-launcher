@@ -147,6 +147,7 @@ Everything goes through ADB and the permissions a normal app can be granted. **N
 
 - The GPS button sometimes hides Waze instead of showing it. Under watch.
 - The Google Maps and "any player" options are built but not tested in the car (I use Waze and Spotify).
+- The English interface is new and not yet checked screen by screen on the unit.
 - ADB over Wi-Fi must be turned on again after a full reboot of the unit (sleep is fine).
 
 ## Organisation
