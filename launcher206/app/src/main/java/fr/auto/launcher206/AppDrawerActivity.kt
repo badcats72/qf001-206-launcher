@@ -47,12 +47,12 @@ class AppDrawerActivity : Activity() {
             setOnClickListener { finish() }
         })
         bar.addView(TextView(this).apply {
-            text = "TOUTES LES APPLIS"
+            text = tr("TOUTES LES APPLIS", "ALL APPS")
             Fonts.asLabel(this, 14f)
             setPadding(dp(16), 0, 0, 0)
         })
         bar.addView(TextView(this).apply {
-            text = "appui long : raccourci / masquer"
+            text = tr("appui long : raccourci / masquer", "long press: shortcut / hide")
             textSize = 13f
             setTextColor(themed(R.color.text_dim))
             gravity = Gravity.END
@@ -61,7 +61,7 @@ class AppDrawerActivity : Activity() {
         // Choix de la barre du haut : « 206 » (orange) ou d'origine
         bar.addView(TextView(this).apply {
             fun render() {
-                text = if (Prefs.customBar(this@AppDrawerActivity)) "BARRE : 206" else "BARRE : D'ORIGINE"
+                text = if (Prefs.customBar(this@AppDrawerActivity)) tr("BARRE : 206", "BAR: 206") else tr("BARRE : D'ORIGINE", "BAR: STOCK")
             }
             render()
             Fonts.asLabel(this, 10f)
@@ -138,8 +138,8 @@ class AppDrawerActivity : Activity() {
             AlertDialog.Builder(this)
                 .setTitle(a.label)
                 .setItems(arrayOf(
-                    if (inDock) "Retirer des raccourcis" else "Ajouter aux raccourcis",
-                    if (isHidden) "Réafficher dans la liste" else "Masquer de la liste"
+                    if (inDock) tr("Retirer des raccourcis", "Remove from shortcuts") else tr("Ajouter aux raccourcis", "Add to shortcuts"),
+                    if (isHidden) tr("Réafficher dans la liste", "Show in the list again") else tr("Masquer de la liste", "Hide from the list")
                 )) { _, which ->
                     if (which == 0) {
                         if (inDock) dockList.remove(a.pkg) else dockList.add(a.pkg)
@@ -157,7 +157,7 @@ class AppDrawerActivity : Activity() {
             apps.clear()
             apps.addAll(if (showHidden) all else all.filter { it.pkg !in hidden })
             val n = all.count { it.pkg in hidden }
-            hiddenBtn.text = if (showHidden) "MASQUÉES : VISIBLES" else "MASQUÉES ($n)"
+            hiddenBtn.text = if (showHidden) tr("MASQUÉES : VISIBLES", "HIDDEN: SHOWN") else tr("MASQUÉES ($n)", "HIDDEN ($n)")
             (grid.adapter as BaseAdapter).notifyDataSetChanged()
         }
         refresh()

@@ -47,7 +47,7 @@ class CarActivity : Activity() {
     }
 
     // Saisie / modification
-    private val fieldLabels = arrayOf("DISTANCE PARCOURUE", "LITRES AJOUTÉS", "PRIX DU PLEIN")
+    private val fieldLabels = arrayOf(tr("DISTANCE PARCOURUE", "DISTANCE DRIVEN"), tr("LITRES AJOUTÉS", "LITRES ADDED"), tr("PRIX DU PLEIN", "PRICE PAID"))
     private val fieldUnits = arrayOf("km", "L", "€")
     private val fieldMax = doubleArrayOf(3000.0, 120.0, 500.0)
     private val values = Array(3) { StringBuilder() }
@@ -60,7 +60,7 @@ class CarActivity : Activity() {
     private lateinit var fullToggle: TextView
     private lateinit var formError: TextView
 
-    private val fmtDate = SimpleDateFormat("dd/MM/yy", Locale.FRANCE)
+    private val fmtDate = SimpleDateFormat("dd/MM/yy", Lang.locale)
 
     private fun dp(v: Int) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
@@ -139,7 +139,7 @@ class CarActivity : Activity() {
         // À droite : « ENTRETIEN » puis « PLEIN EFFECTUÉ »
         val rightBtns = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         maintButton = TextView(this).apply {
-            text = "ENTRETIEN"
+            text = tr("ENTRETIEN", "MAINTENANCE")
             typeface = Fonts.label(this@CarActivity); textSize = 16f; letterSpacing = 0.06f
             gravity = Gravity.CENTER
             setTextColor(col(R.color.accent))
@@ -153,7 +153,7 @@ class CarActivity : Activity() {
         rightBtns.addView(maintButton)
         bar.addView(rightBtns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54), Gravity.END or Gravity.CENTER_VERTICAL))
         rightBtns.addView(TextView(this).apply {
-            text = "PLEIN EFFECTUÉ"
+            text = tr("PLEIN EFFECTUÉ", "FILL-UP DONE")
             typeface = Fonts.label(this@CarActivity); textSize = 18f; letterSpacing = 0.06f
             gravity = Gravity.CENTER
             setTextColor(Color.BLACK)
@@ -182,10 +182,10 @@ class CarActivity : Activity() {
                 .apply { topMargin = dp(6) }
         }
         hist.addView(row(isHeader = true).also {
-            fillRow(it, "DATE", "KM", "LITRES", "PRIX", "CONSO", null)
+            fillRow(it, "DATE", "KM", "LITRES", tr("PRIX", "PRICE"), tr("CONSO", "FUEL USE"), null)
         })
         emptyText = TextView(this).apply {
-            text = "Aucun plein enregistré. Touche « PLEIN EFFECTUÉ » à la pompe."
+            text = tr("Aucun plein enregistré. Touche « PLEIN EFFECTUÉ » à la pompe.", "No fill-up yet. Touch \"FILL-UP DONE\" at the pump.")
             textSize = 16f; setTextColor(col(R.color.text_dim))
             setPadding(0, dp(18), 0, 0)
         }
@@ -204,9 +204,9 @@ class CarActivity : Activity() {
                 val warn = if (e.time in stats.outliers) "⚠ " else ""
                 val conso = stats.per100ByEntry[e.time]?.let { warn + f1(it) + " L/100" }
                     ?: when {
-                        e.time in stats.pending -> "partiel…"
-                        e.time in stats.excluded -> "hors moy."
-                        !e.full -> "partiel"
+                        e.time in stats.pending -> tr("partiel…", "partial…")
+                        e.time in stats.excluded -> tr("hors moy.", "not counted")
+                        !e.full -> tr("partiel", "partial")
                         else -> "—"
                     }
                 fillRow(r,
@@ -307,25 +307,25 @@ class CarActivity : Activity() {
         emptyText.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
         statsRow.removeAllViews()
         val n = stats.validSegments
-        stat("CONSO MOY.", segNumber(stats.avgPer100, 1), "L/100 km · $n plein(s)")
-        stat("DERNIÈRE", segNumber(stats.lastPer100, 1), "L/100 km")
-        stat("COÛT MOY.", segNumber(stats.costPer100, 2), "€ / 100 km")
-        stat("PRIX MOY.", segNumber(stats.pricePerLiter, 2, 1), "€ / litre")
-        stat("DISTANCE", segNumber(stats.totalKm.takeIf { it > 0 }, 0, 4), "km enregistrés")
-        stat("DÉPENSÉ", segNumber(stats.totalPrice.takeIf { it > 0 }, 0, 3), "€ · ${f0(stats.totalLiters)} L")
+        stat(tr("CONSO MOY.", "AVG USE"), segNumber(stats.avgPer100, 1), tr("L/100 km · $n plein(s)", "L/100 km · $n fill-up(s)"))
+        stat(tr("DERNIÈRE", "LAST"), segNumber(stats.lastPer100, 1), "L/100 km")
+        stat(tr("COÛT MOY.", "AVG COST"), segNumber(stats.costPer100, 2), "€ / 100 km")
+        stat(tr("PRIX MOY.", "AVG PRICE"), segNumber(stats.pricePerLiter, 2, 1), "€ / litre")
+        stat("DISTANCE", segNumber(stats.totalKm.takeIf { it > 0 }, 0, 4), tr("km enregistrés", "km logged"))
+        stat(tr("DÉPENSÉ", "SPENT"), segNumber(stats.totalPrice.takeIf { it > 0 }, 0, 3), "€ · ${f0(stats.totalLiters)} L")
     }
 
     private fun confirmDelete(e: FuelEntry) {
         AlertDialog.Builder(this)
-            .setTitle("Supprimer cette mesure ?")
+            .setTitle(tr("Supprimer cette mesure ?", "Delete this entry?"))
             .setMessage(fmtDate.format(Date(e.time)) + " · " +
                 (e.km?.let { f0(it) + " km" } ?: "— km") + " · " +
                 (e.liters?.let { f2(it) + " L" } ?: "— L") + " · " +
                 (e.price?.let { f2(it) + " €" } ?: "— €"))
-            .setPositiveButton("Supprimer") { _, _ ->
+            .setPositiveButton(tr("Supprimer", "Delete")) { _, _ ->
                 entries.removeAll { it.time == e.time }; FuelStore.save(this, entries); refresh()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(tr("Annuler", "Cancel"), null)
             .show()
     }
 
@@ -335,24 +335,24 @@ class CarActivity : Activity() {
         val ref = stats.outliers[e.time] ?: return
         val low = value < ref
         AlertDialog.Builder(this)
-            .setTitle("⚠ Valeur inhabituelle")
+            .setTitle(tr("⚠ Valeur inhabituelle", "⚠ Unusual value"))
             .setMessage(
-                "Conso de ce plein : ${f1(value)} L/100\n" +
-                "Ta moyenne habituelle : ${f1(ref)} L/100\n\n" +
+                tr("Conso de ce plein : ${f1(value)} L/100\n", "This fill-up: ${f1(value)} L/100\n") +
+                tr("Ta moyenne habituelle : ${f1(ref)} L/100\n\n", "Your usual average: ${f1(ref)} L/100\n\n") +
                 (if (low)
-                    "C'est nettement plus bas que d'habitude. Un plein (ou un plein partiel) a peut-être été oublié, " +
-                    "ou le compteur partiel n'a pas été remis à zéro."
+                    tr("C'est nettement plus bas que d'habitude. Un plein (ou un plein partiel) a peut-être été oublié, ", "This is much lower than usual. A fill-up (or a partial one) may have been forgotten,") +
+                    tr("ou le compteur partiel n'a pas été remis à zéro.", "or the trip counter was not reset.")
                 else
-                    "C'est nettement plus haut que d'habitude. Un plein partiel a peut-être été oublié, " +
-                    "ou le plein précédent n'était pas jusqu'au déclic.") +
-                "\n\nSi la valeur est réelle (embouteillages, longue attente moteur allumé…), garde-la."
+                    tr("C'est nettement plus haut que d'habitude. Un plein partiel a peut-être été oublié, ", "This is much higher than usual. A partial fill-up may have been forgotten,") +
+                    tr("ou le plein précédent n'était pas jusqu'au déclic.", "or the previous fill-up did not go up to the click.")) +
+                tr("\n\nSi la valeur est réelle (embouteillages, longue attente moteur allumé…), garde-la.", "\n\nIf the value is real (traffic jams, long idling…), keep it.")
             )
-            .setPositiveButton("Garder") { _, _ ->
+            .setPositiveButton(tr("Garder", "Keep")) { _, _ ->
                 val idx = entries.indexOfFirst { it.time == e.time }
                 if (idx >= 0) { entries[idx] = entries[idx].copy(kept = true); FuelStore.save(this, entries); refresh() }
             }
-            .setNeutralButton("Modifier") { _, _ -> openForm(entries.firstOrNull { it.time == e.time } ?: e) }
-            .setNegativeButton("Supprimer") { _, _ ->
+            .setNeutralButton(tr("Modifier", "Edit")) { _, _ -> openForm(entries.firstOrNull { it.time == e.time } ?: e) }
+            .setNegativeButton(tr("Supprimer", "Delete")) { _, _ ->
                 entries.removeAll { it.time == e.time }; FuelStore.save(this, entries); refresh()
             }
             .show()
@@ -418,14 +418,14 @@ class CarActivity : Activity() {
         fields.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(TextView(this).apply {
-            text = "ANNULER"; gravity = Gravity.CENTER
+            text = tr("ANNULER", "CANCEL"); gravity = Gravity.CENTER
             Fonts.asLabel(this, 12f, col(R.color.text))
             background = getDrawable(R.drawable.bg_button)
             layoutParams = LinearLayout.LayoutParams(0, dp(60), 1f).apply { marginEnd = dp(8) }
             setOnClickListener { this@CarActivity.overlay.visibility = View.GONE }
         })
         actions.addView(TextView(this).apply {
-            text = "ENREGISTRER"; textSize = 16f; gravity = Gravity.CENTER
+            text = tr("ENREGISTRER", "SAVE"); textSize = 16f; gravity = Gravity.CENTER
             typeface = Fonts.label(this@CarActivity); letterSpacing = 0.06f
             setTextColor(Color.BLACK)
             background = getDrawable(R.drawable.bg_accent)
@@ -456,7 +456,7 @@ class CarActivity : Activity() {
             ).apply { width = 0; height = 0; setMargins(dp(4), dp(4), dp(4), dp(4)) })
         }
         val next = TextView(this).apply {
-            text = "SUIVANT ›"; gravity = Gravity.CENTER
+            text = tr("SUIVANT ›", "NEXT ›"); gravity = Gravity.CENTER
             Fonts.asLabel(this, 12f)
             background = getDrawable(R.drawable.bg_button)
             setOnClickListener { setActive((active + 1) % 3) }
@@ -482,7 +482,7 @@ class CarActivity : Activity() {
             e.price?.let { values[2].append(toInput(it)) }
         }
         full = e?.full ?: true
-        formTitle.text = if (e == null) "PLEIN EFFECTUÉ" else "MODIFIER · " + fmtDate.format(Date(e.time))
+        formTitle.text = if (e == null) tr("PLEIN EFFECTUÉ", "FILL-UP DONE") else tr("MODIFIER · ", "EDIT ·") + fmtDate.format(Date(e.time))
         formError.text = ""
         setActive(0)
         overlay.visibility = View.VISIBLE
@@ -517,7 +517,7 @@ class CarActivity : Activity() {
             fieldViews[i]?.background = getDrawable(if (i == active) R.drawable.bg_field_active else R.drawable.bg_field)
             valueViews[i]?.text = if (values[i].isEmpty()) "-" else values[i].toString().replace(',', '.')
         }
-        fullToggle.text = if (full) "☑  PLEIN COMPLET (jusqu'au déclic)" else "☐  PLEIN PARTIEL (pas jusqu'au déclic)"
+        fullToggle.text = if (full) tr("☑  PLEIN COMPLET (jusqu'au déclic)", "☑  FULL TANK (up to the click)") else tr("☐  PLEIN PARTIEL (pas jusqu'au déclic)", "☐  PARTIAL FILL-UP (not up to the click)")
         fullToggle.setTextColor(col(if (full) R.color.accent else R.color.text))
     }
 
@@ -526,12 +526,12 @@ class CarActivity : Activity() {
 
     private fun saveEntry() {
         val v = (0..2).map { parse(it) }
-        if (v.all { it == null }) { formError.text = "Entre au moins une valeur."; return }
+        if (v.all { it == null }) { formError.text = tr("Entre au moins une valeur.", "Enter at least one value."); return }
         for (i in 0..2) {
             val x = v[i] ?: continue
             if (x > fieldMax[i]) {
                 setActive(i)
-                formError.text = "Valeur trop grande pour « ${fieldLabels[i].lowercase()} »."
+                formError.text = tr("Valeur trop grande pour « ${fieldLabels[i].lowercase()} ».", "Value too large for \"${fieldLabels[i].lowercase()}\".")
                 return
             }
         }
@@ -549,10 +549,10 @@ class CarActivity : Activity() {
         val res = stats.per100ByEntry[e.time]
         if (e.time in stats.outliers) { showOutlierAlert(e); return }
         val msg = when {
-            editing != null -> "Mesure modifiée"
-            res != null -> "Enregistré : ${f1(res)} L/100 km"
-            !full -> "Enregistré (partiel) : compté au prochain plein complet"
-            else -> "Enregistré (hors moyenne : valeur manquante)"
+            editing != null -> tr("Mesure modifiée", "Entry updated")
+            res != null -> tr("Enregistré : ${f1(res)} L/100 km", "Saved: ${f1(res)} L/100 km")
+            !full -> tr("Enregistré (partiel) : compté au prochain plein complet", "Saved (partial): counted at the next full tank")
+            else -> tr("Enregistré (hors moyenne : valeur manquante)", "Saved (not counted: a value is missing)")
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
     }

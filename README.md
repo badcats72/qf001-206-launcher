@@ -16,7 +16,7 @@ Made for a **Peugeot 206cc 2.0 16V**, but the launcher works in any car fitted w
 | **Customise menu** | **Customise menu (continued)** |
 | <a href="images/customise-menu.png"><img src="images/customise-menu.png" width="420" alt="Customise menu"></a> | <a href="images/customise-menu-2.png"><img src="images/customise-menu-2.png" width="420" alt="Customise menu, continued"></a> |
 
-Real screenshots of the unit (1024x600). The GPS position, fuel log and maintenance history are fake, set for the screenshots. The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution. The interface is in French.
+Real screenshots of the unit (1024x600). The GPS position, fuel log and maintenance history are fake, set for the screenshots. The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution. The interface is in French or English (Customise menu).
 
 ## Why
 
@@ -94,6 +94,7 @@ Touch the car outline at the top of the fuel screen to open the **Customise** me
 
 | Setting | Choices |
 |---|---|
+| Language | Français or English |
 | Colour | 206 orange (default), red, amber, green, cyan, blue, purple, pink, white, or any hue on the free colour bar. The whole interface follows, status bar included |
 | Button LEDs | Keep the colour set in the unit's settings, or follow the interface colour (the RGB LEDs of the unit's buttons). With "206 orange", the unit's own LED colour is kept. LEDs do not render colours like the screen (here the green LED is about 4.5 times brighter than the red one): the launcher converts the colour, and an "Adjust LEDs" bar fine-tunes the hue, remembered for each colour |
 | Car outline | 206, 206 CC, 206 SW or 206 Sedan (shown on the home screen and the fuel screen) |
@@ -144,11 +145,9 @@ Everything goes through ADB and the permissions a normal app can be granted. **N
 
 ## Known problems
 
-- The GPS chip often finds no satellites after a long sleep. The automatic reset helps, but a fix can still take a while.
 - The GPS button sometimes hides Waze instead of showing it. Under watch.
 - The Google Maps and "any player" options are built but not tested in the car (I use Waze and Spotify).
 - ADB over Wi-Fi must be turned on again after a full reboot of the unit (sleep is fine).
-- The interface is only in French.
 
 ## Organisation
 

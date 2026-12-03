@@ -14,16 +14,16 @@ import android.graphics.Color
 object Palette {
 
     /** Couleurs proposées d'office : nom affiché -> réglage. */
-    val PRESETS = listOf(
-        "Orange 206" to "206",
-        "Rouge" to "h0",
-        "Ambre" to "h4",
-        "Vert" to "h13",
+    val PRESETS get() = listOf(
+        tr("Orange 206", "206 Orange") to "206",
+        tr("Rouge", "Red") to "h0",
+        tr("Ambre", "Amber") to "h4",
+        tr("Vert", "Green") to "h13",
         "Cyan" to "h18",
-        "Bleu" to "h21",
-        "Violet" to "h27",
-        "Rose" to "h33",
-        "Blanc" to "white",
+        tr("Bleu", "Blue") to "h21",
+        tr("Violet", "Purple") to "h27",
+        tr("Rose", "Pink") to "h33",
+        tr("Blanc", "White") to "white",
     )
 
     // saturation, luminosité, opacité de chaque rôle (tirées de l'orange 206)
@@ -71,10 +71,10 @@ object Palette {
     }
 
     /** Tout ce qui change l'apparence : si cette valeur change, l'écran doit se redessiner. */
-    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx)
+    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx)
 
-    /** À appeler au début de onCreate, avant setContentView. */
-    fun applyTheme(a: Activity) { a.setTheme(themeRes(a)) }
+    /** À appeler au début de onCreate, avant setContentView (couleur et langue). */
+    fun applyTheme(a: Activity) { Lang.init(a); a.setTheme(themeRes(a)) }
 }
 
 /** Couleur de l'interface qui suit la teinte choisie (les autres couleurs sont inchangées). */

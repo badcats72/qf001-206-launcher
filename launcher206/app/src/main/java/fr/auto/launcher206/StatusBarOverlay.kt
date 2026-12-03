@@ -223,7 +223,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10f), 0, dp(10f), 0)
         }
-        row.addView(button(R.drawable.sb_home, AccessibilityService.GLOBAL_ACTION_HOME, "Accueil"))
+        row.addView(button(R.drawable.sb_home, AccessibilityService.GLOBAL_ACTION_HOME, tr("Accueil", "Home")))
         row.addView(separator())
 
         val center = LinearLayout(ctx).apply {
@@ -239,7 +239,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
         center.addView(cell(gpsIcon, gpsText).apply {
             // Appui : infos ; appui long : réinitialiser le GPS
             setOnClickListener {
-                android.widget.Toast.makeText(ctx, "GPS : $gpsUsed satellite(s) utilisé(s) sur $gpsVisible visibles · appui long pour réinitialiser",
+                android.widget.Toast.makeText(ctx, tr("GPS : $gpsUsed satellite(s) utilisé(s) sur $gpsVisible visibles · appui long pour réinitialiser", "GPS: $gpsUsed satellite(s) used out of $gpsVisible seen · long press to reset"),
                     android.widget.Toast.LENGTH_LONG).show()
             }
             setOnLongClickListener { GpsTools.reset(ctx); gpsLowSince = 0L; true }
@@ -265,8 +265,8 @@ class StatusBarOverlay(private val service: AccessibilityService) {
         row.addView(center)
 
         row.addView(separator())
-        row.addView(button(R.drawable.sb_recents, AccessibilityService.GLOBAL_ACTION_RECENTS, "Applis récentes"))
-        row.addView(button(R.drawable.sb_back, AccessibilityService.GLOBAL_ACTION_BACK, "Retour"))
+        row.addView(button(R.drawable.sb_recents, AccessibilityService.GLOBAL_ACTION_RECENTS, tr("Applis récentes", "Recent apps")))
+        row.addView(button(R.drawable.sb_back, AccessibilityService.GLOBAL_ACTION_BACK, tr("Retour", "Back")))
 
         // Toucher le volume : affiche le réglage du volume
         volCell.setOnClickListener {
@@ -325,7 +325,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
                     lastAutoReset = now
                     gpsBlindSince = 0L
                     autoResetDelay = (autoResetDelay * 2).coerceAtMost(3_600_000L)
-                    GpsTools.reset(ctx, " (aucun satellite visible depuis 3 min)")
+                    GpsTools.reset(ctx, tr(" (aucun satellite visible depuis 3 min)", " (no satellite seen for 3 min)"))
                 }
                 if (now - gpsLowSince > 30_000) ctx.getColor(R.color.danger) else ctx.getColor(R.color.warning)
             }

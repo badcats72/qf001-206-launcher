@@ -54,13 +54,13 @@ object ForceStopper {
             val ok = hasRoot() && runRoot("am force-stop $pkg")
             main.post {
                 when {
-                    ok -> Toast.makeText(ctx, "$label fermé", Toast.LENGTH_SHORT).show()
+                    ok -> Toast.makeText(ctx, tr("$label fermé", "$label closed"), Toast.LENGTH_SHORT).show()
                     ForceStopService.isActive() -> ForceStopService.request(ctx, pkg, label)
                     else -> {
                         openAppInfo(ctx, pkg)
                         Toast.makeText(
                             ctx,
-                            "Appuie sur « Forcer l'arrêt ». (Active l'assistant « 206 Launcher » dans Accessibilité pour l'automatiser)",
+                            tr("Appuie sur « Forcer l'arrêt ». (Active l'assistant « 206 Launcher » dans Accessibilité pour l'automatiser)", "Press \"Force stop\". (Turn on the \"206 Launcher\" assistant in Accessibility to automate it)"),
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -119,7 +119,7 @@ class ForceStopService : AccessibilityService() {
         when (key) {
             "custom_bar" -> handler.post { applyBar() }
             // Couleur ou heure changées (menu Personnaliser) : on redessine la barre
-            "accent_color", "show_clock" -> handler.post { bar?.hide(); bar = null; applyBar() }
+            "accent_color", "show_clock", "lang" -> handler.post { Lang.init(this); bar?.hide(); bar = null; applyBar() }
         }
     }
 
@@ -155,6 +155,7 @@ class ForceStopService : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
+        Lang.init(this)
         Prefs.prefs(this).registerOnSharedPreferenceChangeListener(prefListener)
         applyBar()
         sleepGap = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis()
@@ -194,7 +195,7 @@ class ForceStopService : AccessibilityService() {
     private fun scan() {
         if (pkg == null) return
         if (SystemClock.uptimeMillis() > deadline) {
-            finish("Échec : ferme $label manuellement", goHome = false); return
+            finish(tr("Échec : ferme $label manuellement", "Failed: close $label by hand"), goHome = false); return
         }
         val root = rootInActiveWindow ?: return
         if (root.packageName?.toString() == packageName) return   // encore sur le lanceur
@@ -202,7 +203,7 @@ class ForceStopService : AccessibilityService() {
         if (step == 0) {
             val node = find(root) { isStopLabel(it) } ?: return
             val target = clickable(node) ?: return
-            if (!target.isEnabled) { finish("$label était déjà arrêté", goHome = true); return }
+            if (!target.isEnabled) { finish(tr("$label était déjà arrêté", "$label was already stopped"), goHome = true); return }
             target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             step = 1
             deadline = SystemClock.uptimeMillis() + 4000
@@ -211,7 +212,7 @@ class ForceStopService : AccessibilityService() {
                 ?: find(root) { n -> norm(n.text) == "ok" && n.className?.contains("Button") == true }
                 ?: return
             (clickable(ok) ?: return).performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            finish("$label fermé", goHome = true)
+            finish(tr("$label fermé", "$label closed"), goHome = true)
         }
     }
 

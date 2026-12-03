@@ -31,8 +31,8 @@ class MaintenanceActivity : Activity() {
     private lateinit var odoText: TextView
     private var currentKm: Double? = null
 
-    private val fmtDate = SimpleDateFormat("dd/MM/yy", Locale.FRANCE)
-    private val fmtMonth = SimpleDateFormat("MMM yyyy", Locale.FRANCE)
+    private val fmtDate = SimpleDateFormat("dd/MM/yy", Lang.locale)
+    private val fmtMonth = SimpleDateFormat("MMM yyyy", Lang.locale)
 
     private fun dp(v: Int) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
@@ -62,7 +62,7 @@ class MaintenanceActivity : Activity() {
             setOnClickListener { finish() }
         }, FrameLayout.LayoutParams(dp(64), dp(54), Gravity.START or Gravity.CENTER_VERTICAL))
         bar.addView(TextView(this).apply {
-            text = "ENTRETIEN"; Fonts.asLabel(this, 16f)
+            text = tr("ENTRETIEN", "MAINTENANCE"); Fonts.asLabel(this, 16f)
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_wrench, 0, 0, 0)
             compoundDrawableTintList = themedList(R.color.accent)
             compoundDrawablePadding = dp(10)
@@ -76,7 +76,7 @@ class MaintenanceActivity : Activity() {
             setOnClickListener { editOdometer() }
         }
         odo.addView(TextView(this).apply {
-            text = "COMPTEUR (≈)  ✎"; typeface = Fonts.wide(this@MaintenanceActivity); textSize = 8f
+            text = tr("COMPTEUR (≈)  ✎", "ODOMETER (≈)  ✎"); typeface = Fonts.wide(this@MaintenanceActivity); textSize = 8f
             setTextColor(col(R.color.text_dim))
         })
         odoText = LcdTextView(this).apply { textSize = 22f; setPadding(0, dp(6), 0, 0) }
@@ -108,7 +108,7 @@ class MaintenanceActivity : Activity() {
         list.adapter = adapter
         panel.addView(list)
         panel.addView(TextView(this).apply {
-            text = "+ AJOUTER UN POSTE"; Fonts.asLabel(this, 10f)
+            text = tr("+ AJOUTER UN POSTE", "+ ADD AN ITEM"); Fonts.asLabel(this, 10f)
             gravity = Gravity.CENTER
             background = getDrawable(R.drawable.bg_button)
             setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -163,17 +163,17 @@ class MaintenanceActivity : Activity() {
         (r.getChildAt(i) as LinearLayout).getChildAt(line) as TextView
 
     private fun fillHeader(r: LinearLayout) {
-        arrayOf("POSTE", "DERNIÈRE FOIS", "À REFAIRE").forEachIndexed { i, t ->
+        arrayOf(tr("POSTE", "ITEM"), tr("DERNIÈRE FOIS", "LAST DONE"), tr("À REFAIRE", "NEXT")).forEachIndexed { i, t ->
             cellText(r, i, 0).apply { text = t; setTextColor(col(R.color.text_dim)) }
         }
     }
 
     private fun fillRow(r: LinearLayout, m: MaintItem) {
         val st = MaintStore.status(m, currentKm)
-        cellText(r, 0, 0).apply { text = m.name; setTextColor(col(R.color.text)) }
+        cellText(r, 0, 0).apply { text = MaintStore.displayName(m.name); setTextColor(col(R.color.text)) }
         cellText(r, 0, 1).apply {
-            text = listOfNotNull(m.everyKm?.let { km(it.toDouble()) }, m.everyMonths?.let { "$it mois" })
-                .joinToString(" ou ").let { if (it.isEmpty()) "périodicité ?" else "tous les $it" }
+            text = listOfNotNull(m.everyKm?.let { km(it.toDouble()) }, m.everyMonths?.let { tr("$it mois", "$it months") })
+                .joinToString(tr(" ou ", " or")).let { if (it.isEmpty()) tr("périodicité ?", "interval?") else tr("tous les $it", "every $it") }
             setTextColor(col(R.color.text_dim))
         }
         cellText(r, 1, 0).apply {
@@ -184,14 +184,14 @@ class MaintenanceActivity : Activity() {
 
         val due = listOfNotNull(st.dueKm?.let { "à " + km(it) }, st.dueTime?.let { fmtMonth.format(Date(it)) })
         cellText(r, 2, 0).apply {
-            text = if (due.isEmpty()) "à renseigner" else due.joinToString(" · ")
+            text = if (due.isEmpty()) tr("à renseigner", "to fill in") else due.joinToString(" · ")
             setTextColor(col(if (due.isEmpty()) R.color.text_dim else R.color.text))
         }
         cellText(r, 2, 1).apply {
             text = when (st.state) {
-                MaintState.UNKNOWN -> if (m.lastTime == null && m.lastKm == null) "✎ pour indiquer la dernière fois" else ""
-                MaintState.OVERDUE -> "⚠ dépassé " + remaining(st, overdue = true)
-                MaintState.SOON -> "bientôt : " + remaining(st, overdue = false)
+                MaintState.UNKNOWN -> if (m.lastTime == null && m.lastKm == null) tr("✎ pour indiquer la dernière fois", "✎ to enter the last time") else ""
+                MaintState.OVERDUE -> tr("⚠ dépassé ", "⚠ overdue") + remaining(st, overdue = true)
+                MaintState.SOON -> tr("bientôt : ", "soon:") + remaining(st, overdue = false)
                 MaintState.OK -> remaining(st, overdue = false)
             }
             setTextColor(col(when (st.state) {
@@ -209,12 +209,12 @@ class MaintenanceActivity : Activity() {
         // Dépassé : on n'affiche que l'échéance dépassée (« dépassé de 30 jours »),
         // pas celle qui reste à venir (sinon : « dépassé dans 4 480 km / de 30 jours »).
         val parts = mutableListOf<String>()
-        st.remainingKm?.let { if (!overdue || it < 0) parts.add((if (overdue) "de " else "dans ") + km(kotlin.math.abs(it))) }
+        st.remainingKm?.let { if (!overdue || it < 0) parts.add((if (overdue) tr("de ", "by") else tr("dans ", "in")) + km(kotlin.math.abs(it))) }
         st.remainingDays?.let {
             if (overdue && it >= 0) return@let
             val d = kotlin.math.abs(it)
-            val t = if (d >= 60) "${d / 30} mois" else "$d jours"
-            parts.add((if (overdue) "de " else "dans ") + t)
+            val t = if (d >= 60) tr("${d / 30} mois", "${d / 30} months") else tr("$d jours", "$d days")
+            parts.add((if (overdue) tr("de ", "by") else tr("dans ", "in")) + t)
         }
         return parts.joinToString(" / ")
     }
@@ -244,18 +244,18 @@ class MaintenanceActivity : Activity() {
             setPadding(dp(20), dp(8), dp(20), dp(4))
         }
         val name = EditText(this).apply {
-            hint = "Nom (ex. Vidange)"; setText(m?.name ?: ""); textSize = 18f
+            hint = tr("Nom (ex. Vidange)", "Name (e.g. Oil change)"); setText(m?.name?.let { MaintStore.displayName(it) } ?: ""); textSize = 18f
             setTextColor(col(R.color.text)); setHintTextColor(col(R.color.text_dim))
             background = getDrawable(R.drawable.bg_input); setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         box.addView(name)
-        box.addView(label("Dernière fois"))
+        box.addView(label(tr("Dernière fois", "Last time")))
         val dateBtn = TextView(this).apply {
             textSize = 18f; setTextColor(col(R.color.accent))
             background = getDrawable(R.drawable.bg_button); setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
         }
-        fun renderDate() { dateBtn.text = "Date : " + (date?.let { fmtDate.format(Date(it)) } ?: "non renseignée  (toucher pour choisir)") }
+        fun renderDate() { dateBtn.text = tr("Date : ", "Date:") + (date?.let { fmtDate.format(Date(it)) } ?: tr("non renseignée  (toucher pour choisir)", "not set  (tap to choose)")) }
         renderDate()
         dateBtn.setOnClickListener {
             val c = Calendar.getInstance().apply { date?.let { timeInMillis = it } }
@@ -264,20 +264,20 @@ class MaintenanceActivity : Activity() {
             }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
         }
         box.addView(dateBtn)
-        val lastKm = numberField("Kilométrage au compteur ce jour-là", m?.lastKm?.toLong()?.toString())
+        val lastKm = numberField(tr("Kilométrage au compteur ce jour-là", "Odometer reading that day"), m?.lastKm?.toLong()?.toString())
         box.addView(lastKm)
-        box.addView(label("À refaire tous les… (laisser vide si sans objet)"))
+        box.addView(label(tr("À refaire tous les… (laisser vide si sans objet)", "Repeat every… (leave empty if not relevant)")))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val everyKm = numberField("km", m?.everyKm?.toString()).apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { topMargin = dp(8); marginEnd = dp(8) }
         }
-        val everyMonths = numberField("mois", m?.everyMonths?.toString()).apply {
+        val everyMonths = numberField(tr("mois", "months"), m?.everyMonths?.toString()).apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { topMargin = dp(8) }
         }
         row.addView(everyKm); row.addView(everyMonths); box.addView(row)
         // Raccourci : « fait aujourd'hui » au kilométrage actuel estimé
         box.addView(TextView(this).apply {
-            text = "FAIT AUJOURD'HUI"; Fonts.asLabel(this, 10f); gravity = Gravity.CENTER
+            text = tr("FAIT AUJOURD'HUI", "DONE TODAY"); Fonts.asLabel(this, 10f); gravity = Gravity.CENTER
             background = getDrawable(R.drawable.bg_button); setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
             setOnClickListener {
@@ -287,16 +287,16 @@ class MaintenanceActivity : Activity() {
         })
 
         val dlg = AlertDialog.Builder(this)
-            .setTitle(if (m == null) "Nouveau poste" else m.name)
+            .setTitle(if (m == null) tr("Nouveau poste", "New item") else MaintStore.displayName(m.name))
             .setView(android.widget.ScrollView(this).apply { addView(box) })
-            .setPositiveButton("Enregistrer", null)
-            .setNegativeButton("Annuler", null)
-            .apply { if (m != null) setNeutralButton("Supprimer") { _, _ -> confirmDelete(m) } }
+            .setPositiveButton(tr("Enregistrer", "Save"), null)
+            .setNegativeButton(tr("Annuler", "Cancel"), null)
+            .apply { if (m != null) setNeutralButton(tr("Supprimer", "Delete")) { _, _ -> confirmDelete(m) } }
             .create()
         dlg.setOnShowListener {
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val n = name.text.toString().trim()
-                if (n.isEmpty()) { name.error = "Nom ?"; return@setOnClickListener }
+                if (n.isEmpty()) { name.error = tr("Nom ?", "Name?"); return@setOnClickListener }
                 val k = lastKm.text.toString().trim().toDoubleOrNull()
                 val item = MaintItem(
                     m?.id ?: System.currentTimeMillis(), n, date, k,
@@ -321,28 +321,28 @@ class MaintenanceActivity : Activity() {
 
     private fun confirmDelete(m: MaintItem) {
         AlertDialog.Builder(this)
-            .setTitle("Supprimer « ${m.name} » ?")
-            .setPositiveButton("Supprimer") { _, _ ->
+            .setTitle(MaintStore.displayName(m.name).let { n -> tr("Supprimer « $n » ?", "Delete \"$n\"?") })
+            .setPositiveButton(tr("Supprimer", "Delete")) { _, _ ->
                 items.removeAll { it.id == m.id }; MaintStore.save(this, items); refresh()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(tr("Annuler", "Cancel"), null)
             .show()
     }
 
     private fun editOdometer() {
-        val f = numberField("Kilométrage affiché au compteur", currentKm?.toLong()?.toString())
+        val f = numberField(tr("Kilométrage affiché au compteur", "Odometer reading"), currentKm?.toLong()?.toString())
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), dp(4)); addView(f) }
         AlertDialog.Builder(this)
-            .setTitle("Kilométrage actuel")
-            .setMessage("Entre le kilométrage total du compteur. Ensuite, il avance tout seul avec les km de tes pleins.")
+            .setTitle(tr("Kilométrage actuel", "Current mileage"))
+            .setMessage(tr("Entre le kilométrage total du compteur. Ensuite, il avance tout seul avec les km de tes pleins.", "Enter the total odometer reading. It then moves on by itself with the km of your fill-ups."))
             .setView(box)
-            .setPositiveButton("Enregistrer") { _, _ ->
+            .setPositiveButton(tr("Enregistrer", "Save")) { _, _ ->
                 f.text.toString().trim().toDoubleOrNull()?.let {
                     MaintStore.setOdoRef(this, it); refresh()
-                    Toast.makeText(this, "Compteur : ${km(it)}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("Compteur : ${km(it)}", "Odometer: ${km(it)}"), Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(tr("Annuler", "Cancel"), null)
             .show()
     }
 }

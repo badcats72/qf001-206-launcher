@@ -25,13 +25,13 @@ object GpsTools {
         @Suppress("DEPRECATION")
         val before = try { Settings.Secure.getInt(cr, Settings.Secure.LOCATION_MODE) } catch (_: Exception) { MODE_HIGH_ACCURACY }
         running = true
-        Toast.makeText(app, "Réinitialisation du GPS…$reason", Toast.LENGTH_SHORT).show()
+        Toast.makeText(app, tr("Réinitialisation du GPS…$reason", "Resetting the GPS…$reason"), Toast.LENGTH_SHORT).show()
         try {
             @Suppress("DEPRECATION")
             Settings.Secure.putInt(cr, Settings.Secure.LOCATION_MODE, MODE_OFF)
         } catch (e: SecurityException) {
             running = false
-            Toast.makeText(app, "Impossible de réinitialiser le GPS (autorisation manquante)", Toast.LENGTH_LONG).show()
+            Toast.makeText(app, tr("Impossible de réinitialiser le GPS (autorisation manquante)", "Cannot reset the GPS (missing permission)"), Toast.LENGTH_LONG).show()
             return
         }
         Handler(Looper.getMainLooper()).postDelayed({

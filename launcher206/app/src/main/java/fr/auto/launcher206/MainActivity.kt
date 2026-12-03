@@ -238,12 +238,12 @@ class MainActivity : Activity() {
 
     private fun updateWazeModeText() {
         val name = AppLauncher.navName(this)
-        findViewById<TextView>(R.id.navTapText).text = "Toucher pour lancer $name"
-        forceStopText.text = "FERMER\n${name.uppercase()} ?"
+        findViewById<TextView>(R.id.navTapText).text = tr("Toucher pour lancer $name", "Tap to open $name")
+        forceStopText.text = tr("FERMER\n${name.uppercase()} ?", "CLOSE\n${name.uppercase()}?")
         wazeModeText.text = if (Prefs.wazeInFrame(this))
-            "S'ouvre dans ce cadre · appui long : plein écran"
+            tr("S'ouvre dans ce cadre · appui long : plein écran", "Opens in this frame · long press: full screen")
         else
-            "S'ouvre en plein écran · appui long : dans le cadre"
+            tr("S'ouvre en plein écran · appui long : dans le cadre", "Opens full screen · long press: in the frame")
     }
 
     /** Remet Waze dans son cadre s'il tourne encore en arrière-plan (jamais s'il a été fermé). */
@@ -280,7 +280,7 @@ class MainActivity : Activity() {
     }
 
     private fun startSpotifyInBackground() {
-        trackArtist.text = "démarrage…"
+        trackArtist.text = tr("démarrage…", "starting…")
         // 1) Touche envoyée directement à Spotify
         mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, toSpotifyOnly = true)
         val start = SystemClock.uptimeMillis()
@@ -303,7 +303,7 @@ class MainActivity : Activity() {
                     mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, toSpotifyOnly = false)
                 }
                 if (elapsed < 12_000) handler.postDelayed(this, 500)
-                else trackArtist.text = "toucher la pochette pour ouvrir Spotify"
+                else trackArtist.text = tr("toucher la pochette pour ouvrir Spotify", "tap the cover to open Spotify")
             }
         }
         handler.postDelayed(poll, 800)
@@ -358,11 +358,11 @@ class MainActivity : Activity() {
             albumArt.setImageResource(R.drawable.ic_music)
             albumArt.scaleType = ImageView.ScaleType.CENTER_INSIDE
             if (mediaPermissionMissing) {
-                trackTitle.text = "Accès à la musique requis"
-                trackArtist.text = "Le bouton ouvre le réglage"
+                trackTitle.text = tr("Accès à la musique requis", "Music access needed")
+                trackArtist.text = tr("Le bouton ouvre le réglage", "The button opens the setting")
             } else {
                 trackTitle.text = "Spotify"
-                trackArtist.text = "n'est pas lancé"
+                trackArtist.text = tr("n'est pas lancé", "is not running")
             }
             trackProgress.progress = 0
             trackProgress.visibility = View.GONE
@@ -473,7 +473,7 @@ class MainActivity : Activity() {
         val idx = list.indexOf(pkg)
         AlertDialog.Builder(this)
             .setTitle(AppLauncher.label(this, pkg))
-            .setItems(arrayOf("Déplacer à gauche", "Déplacer à droite", "Retirer des raccourcis")) { _, which ->
+            .setItems(arrayOf(tr("Déplacer à gauche", "Move left"), tr("Déplacer à droite", "Move right"), tr("Retirer des raccourcis", "Remove from shortcuts"))) { _, which ->
                 when (which) {
                     0 -> if (idx > 0) { list.removeAt(idx); list.add(idx - 1, pkg) }
                     1 -> if (idx >= 0 && idx < list.size - 1) { list.removeAt(idx); list.add(idx + 1, pkg) }

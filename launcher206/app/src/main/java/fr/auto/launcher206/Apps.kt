@@ -58,6 +58,9 @@ object Prefs {
     fun setAutoSpotify(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_spotify", v).apply()
 
     // ---- Menu Personnaliser ----
+    /** Langue de l'interface : « fr » ou « en ». */
+    fun lang(ctx: Context) = sp(ctx).getString("lang", "fr") ?: "fr"
+    fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()
     /** Couleur : « 206 » (orange d'origine), « white », ou « h0 » à « h35 » (teinte, 10° d'écart). */
     fun color(ctx: Context) = sp(ctx).getString("accent_color", "206") ?: "206"
     fun setColor(ctx: Context, v: String) = sp(ctx).edit().putString("accent_color", v).apply()
@@ -221,7 +224,7 @@ object AppLauncher {
     fun launch(ctx: Context, pkg: String): Boolean {
         val i = ctx.packageManager.getLaunchIntentForPackage(pkg)
         if (i == null) {
-            Toast.makeText(ctx, "${label(ctx, pkg)} n'est pas installé", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, tr("${label(ctx, pkg)} n'est pas installé", "${label(ctx, pkg)} is not installed"), Toast.LENGTH_SHORT).show()
             return false
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -260,7 +263,7 @@ object AppLauncher {
         val nav = Prefs.navApp(act)
         val i = act.packageManager.getLaunchIntentForPackage(nav)
         if (i == null) {
-            Toast.makeText(act, "${navName(act)} n'est pas installé", Toast.LENGTH_SHORT).show()
+            Toast.makeText(act, tr("${navName(act)} n'est pas installé", "${navName(act)} is not installed"), Toast.LENGTH_SHORT).show()
             return
         }
         navStarted = true

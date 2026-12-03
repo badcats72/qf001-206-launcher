@@ -67,7 +67,7 @@ object KeyActions {
         when (code) {
             KEY_BAND -> toggleSpotify(service)
             KEY_MODE -> cycleVideo(service)
-            KEY_CALL -> GpsTools.reset(service, " (bouton APPEL)")
+            KEY_CALL -> GpsTools.reset(service, tr(" (bouton APPEL)", " (CALL button)"))
         }
     }
 

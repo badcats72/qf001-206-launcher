@@ -40,14 +40,27 @@ object MaintStore {
      * Postes proposés au départ pour une 206 / 206 CC 2.0 16V essence (EW10J4), modifiables.
      * Sources : Revue Technique Automobile, Odopass, Vroomly (voir le récapitulatif donné).
      */
+    /** Postes par défaut dans les deux langues : un nom enregistré dans une langue s'affiche dans l'autre. */
+    private val DEFAULT_NAMES = listOf(
+        "Vidange + filtres (huile, air, habitacle)" to "Oil change + filters (oil, air, cabin)",
+        "Bougies" to "Spark plugs",
+        "Distribution (courroie + pompe à eau)" to "Timing belt + water pump",
+        "Plaquettes de frein (contrôle)" to "Brake pads (check)",
+        "Pneus (contrôle)" to "Tyres (check)",
+        "Contrôle technique" to "Roadworthiness test",
+    )
+
+    fun displayName(name: String): String =
+        DEFAULT_NAMES.firstOrNull { it.first == name || it.second == name }?.let { tr(it.first, it.second) } ?: name
+
     fun defaults(): List<MaintItem> = listOf(
         // Fait d'un coup : vidange + filtre à huile + filtre à air + filtre d'habitacle
-        MaintItem(1, "Vidange + filtres (huile, air, habitacle)", everyKm = 15000, everyMonths = 12),
-        MaintItem(4, "Bougies", everyKm = 60000, everyMonths = 48),
-        MaintItem(5, "Distribution (courroie + pompe à eau)", everyKm = 120000, everyMonths = 120),
-        MaintItem(7, "Plaquettes de frein (contrôle)", everyKm = 30000),
-        MaintItem(8, "Pneus (contrôle)", everyKm = 20000, everyMonths = 12),
-        MaintItem(9, "Contrôle technique", everyMonths = 24)
+        MaintItem(1, tr("Vidange + filtres (huile, air, habitacle)", "Oil change + filters (oil, air, cabin)"), everyKm = 15000, everyMonths = 12),
+        MaintItem(4, tr("Bougies", "Spark plugs"), everyKm = 60000, everyMonths = 48),
+        MaintItem(5, tr("Distribution (courroie + pompe à eau)", "Timing belt + water pump"), everyKm = 120000, everyMonths = 120),
+        MaintItem(7, tr("Plaquettes de frein (contrôle)", "Brake pads (check)"), everyKm = 30000),
+        MaintItem(8, tr("Pneus (contrôle)", "Tyres (check)"), everyKm = 20000, everyMonths = 12),
+        MaintItem(9, tr("Contrôle technique", "Roadworthiness test"), everyMonths = 24)
     )
 
     private const val DEFAULTS_VERSION = 4

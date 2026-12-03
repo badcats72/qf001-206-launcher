@@ -45,13 +45,19 @@ class PersonalizeActivity : Activity() {
             setOnClickListener { finish() }
         }, FrameLayout.LayoutParams(dp(64), dp(54), Gravity.START or Gravity.CENTER_VERTICAL))
         bar.addView(TextView(this).apply {
-            text = "PERSONNALISER"
+            text = tr("PERSONNALISER", "CUSTOMISE")
             Fonts.asLabel(this, 16f)
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         page.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(66)))
 
+        // ---- Langue ----
+        page.addView(section("LANGUE / LANGUAGE"))
+        page.addView(choiceRow(listOf("Français" to "fr", "English" to "en"), Prefs.lang(this)) {
+            Lang.set(this, it)   // les autres écrans se redessinent en revenant (voir lookKey)
+        })
+
         // ---- Couleur ----
-        page.addView(section("COULEUR"))
+        page.addView(section(tr("COULEUR", "COLOUR")))
         val swatches = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val cur = Prefs.color(this)
         for ((name, key) in Palette.PRESETS) swatches.addView(swatch(name, key, key == cur))
@@ -59,7 +65,7 @@ class PersonalizeActivity : Activity() {
 
         val freeRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
         freeRow.addView(TextView(this).apply {
-            text = "COULEUR LIBRE"
+            text = tr("COULEUR LIBRE", "FREE COLOUR")
             Fonts.asLabel(this, 11f, themed(R.color.text_dim))
         }, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
         val preview = View(this)
@@ -84,21 +90,21 @@ class PersonalizeActivity : Activity() {
         page.addView(freeRow)
 
         // ---- LED des boutons de l'autoradio ----
-        page.addView(section("LED DES BOUTONS DE L'AUTORADIO"))
-        page.addView(choiceRow(listOf("Couleur des Paramètres" to false, "Suivre la couleur de l'écran" to true), Prefs.ledFollow(this)) { follow ->
+        page.addView(section(tr("LED DES BOUTONS DE L'AUTORADIO", "HEAD UNIT BUTTON LEDS")))
+        page.addView(choiceRow(listOf(tr("Couleur des Paramètres", "Unit's own colour") to false, tr("Suivre la couleur de l'écran", "Follow the screen colour") to true), Prefs.ledFollow(this)) { follow ->
             Prefs.setLedFollow(this, follow)
             if (follow) LedColor.applyTheme(this)
             else (Prefs.ledOriginal(this) ?: LedColor.factoryColor())?.let { LedColor.send(this, it) }   // ton réglage d'origine
         })
         page.addView(TextView(this).apply {
-            text = "« Orange 206 » garde la couleur LED réglée dans les Paramètres de l'autoradio."
+            text = tr("« Orange 206 » garde la couleur LED réglée dans les Paramètres de l'autoradio.", "\"206 Orange\" keeps the LED colour set in the unit's settings.")
             textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
         })
         // Ajustement fin : les LED ne rendent pas les couleurs comme l'écran
         if (Prefs.ledFollow(this) && cur != "206") {
             val adjRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
             adjRow.addView(TextView(this).apply {
-                text = "AJUSTER LES LED"
+                text = tr("AJUSTER LES LED", "ADJUST LEDS")
                 Fonts.asLabel(this, 11f, themed(R.color.text_dim))
             }, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
             val adjValue = TextView(this).apply { textSize = 13f; setTextColor(themed(R.color.text)); gravity = Gravity.END }
@@ -135,7 +141,7 @@ class PersonalizeActivity : Activity() {
         }
 
         // ---- Silhouette ----
-        page.addView(section("SILHOUETTE"))
+        page.addView(section(tr("SILHOUETTE", "CAR OUTLINE")))
         val models = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         for (m in CarModels.available(this)) {
             val selected = m.key == Prefs.carModel(this)
@@ -159,25 +165,25 @@ class PersonalizeActivity : Activity() {
             models.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
         }
         page.addView(models)
-        page.addView(option("Texte sous la silhouette : ${CarModels.caption(this)}", false) { editCaption() }.apply {
+        page.addView(option(tr("Texte sous la silhouette : ${CarModels.caption(this)}", "Text under the outline: ${CarModels.caption(this)}"), false) { editCaption() }.apply {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
         })
 
         // ---- Barre du haut ----
-        page.addView(section("BARRE DU HAUT"))
-        page.addView(choiceRow(listOf("Sans l'heure" to false, "Avec l'heure" to true), Prefs.showClock(this)) {
+        page.addView(section(tr("BARRE DU HAUT", "STATUS BAR")))
+        page.addView(choiceRow(listOf(tr("Sans l'heure", "No clock") to false, tr("Avec l'heure", "With clock") to true), Prefs.showClock(this)) {
             Prefs.setShowClock(this, it)
         })
 
         // ---- Navigation ----
-        page.addView(section("NAVIGATION (CADRE DE L'ACCUEIL ET BOUTON GPS)"))
+        page.addView(section(tr("NAVIGATION (CADRE DE L'ACCUEIL ET BOUTON GPS)", "NAVIGATION (HOME FRAME AND GPS BUTTON)")))
         val navs = listOf("Waze" to WAZE, "Google Maps" to GOOGLE_MAPS)
             .filter { packageManager.getLaunchIntentForPackage(it.second) != null }
         page.addView(choiceRow(navs, Prefs.navApp(this)) { Prefs.setNavApp(this, it) })
 
         // ---- Musique ----
-        page.addView(section("BANDEAU MUSIQUE"))
-        page.addView(choiceRow(listOf("Spotify seulement" to false, "Tous les lecteurs" to true), Prefs.musicAny(this)) {
+        page.addView(section(tr("BANDEAU MUSIQUE", "MUSIC STRIP")))
+        page.addView(choiceRow(listOf(tr("Spotify seulement", "Spotify only") to false, tr("Tous les lecteurs", "All players") to true), Prefs.musicAny(this)) {
             Prefs.setMusicAny(this, it)
         })
 
@@ -247,13 +253,13 @@ class PersonalizeActivity : Activity() {
             setSelectAllOnFocus(true)
         }
         AlertDialog.Builder(this)
-            .setTitle("Texte sous la silhouette")
+            .setTitle(tr("Texte sous la silhouette", "Text under the outline"))
             .setView(FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input) })
             .setPositiveButton("OK") { _, _ ->
                 CarModels.setCaption(this, input.text.toString().trim().uppercase())
                 recreate()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton(tr("Annuler", "Cancel"), null)
             .show()
     }
 }
