@@ -38,6 +38,9 @@ else { $new = "$cur`:$svc" }
 Invoke-Shell $s "settings put secure enabled_accessibility_services '$new'"
 Invoke-Shell $s "settings put secure accessibility_enabled 1"
 
+Write-Host "ADB en Wi-Fi gardé après un redémarrage (si le firmware le permet)"
+Invoke-Shell $s "setprop persist.adb.tcp.port 5555" | Out-Null
+
 Write-Host "Autorisations : réglages système, journal (boutons), GPS, réseau mobile"
 foreach ($perm in "WRITE_SECURE_SETTINGS", "READ_LOGS", "ACCESS_FINE_LOCATION", "READ_PHONE_STATE") {
     Invoke-Shell $s "pm grant $pkg android.permission.$perm" | Out-Null

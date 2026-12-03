@@ -4,7 +4,10 @@ A custom home screen and a set of ADB scripts for the cheap Android head units b
 (Unisoc **UIS7862s**, 1024x600 screen, sold as Hizpo, ROCO K706 and many other names).
 Made for a **Peugeot 206cc 2.0 16V**, but the launcher works in any car fitted with this kind of unit.
 
-**Transparency:** this project was developed entirely with Claude, Anthropic's AI, which wrote the code and the scripts. My own part was testing everything in the car, analysing the results and proposing improvements.
+> [!IMPORTANT]
+> **Built by an AI, meant to be installed with an AI.**
+> This project was created by **Claude**, Anthropic's AI, which wrote all the code and scripts, assisted by a human who tested everything in the car and guided the work.
+> Setting it up takes many technical steps, so it is **mainly designed to be installed by an AI assistant such as Claude** (for example Claude Code on a Windows PC). **Just send it the link to this page** and ask it to install the launcher on your head unit: the step-by-step instructions for the AI are in [`CLAUDE.md`](CLAUDE.md) and [`docs/AI-SETUP.md`](docs/AI-SETUP.md). You will only have to turn on wireless ADB on the unit's screen ([how-to](docs/ADB-WIFI.md)), and it will guide you through that too.
 
 | Before: the unit's stock launcher | After: 206 Launcher |
 |---|---|
@@ -57,30 +60,29 @@ Other QF001 units should behave the same, but are not tested. If you try one, pl
 - A Windows PC with PowerShell, the [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (ADB) in `%LOCALAPPDATA%\Android\platform-tools`. A JDK 17 or newer only if you build the app yourself.
 - The unit and the PC on the **same Wi-Fi network**.
 
-### Turning on ADB over Wi-Fi on a QF001 unit
+### Turning on wireless ADB
 
-1. Settings > Factory settings, code **114477**: turns on the developer options.
-2. Turn on USB debugging in the developer options.
-3. Engineering menu (code **4455**), then `adb shell setprop service.adb.tcp.port 5555`, and turn USB debugging off and on again.
+Done once on the unit's screen, about 10 minutes: see the step-by-step guide **[docs/ADB-WIFI.md](docs/ADB-WIFI.md)** (developer options, engineering menu, connection, troubleshooting).
 
 > [!CAUTION]
-> **Never type the codes 22558800 or 22558899**: they wipe the unit (factory reset).
-
-ADB over Wi-Fi survives the unit's sleep (ignition off), but not a full reboot.
+> **Never type the codes 22558800 or 22558899** in the unit's Factory settings: they wipe the unit (factory reset).
 
 ## Install
 
-[Download from the Releases](../../releases/latest) the APK (`206-launcher-v1.0.apk`) and the scripts (`206-launcher-scripts-v1.0.zip`), unzip the scripts, put the APK next to them, then:
+**With an AI assistant (recommended):** send it the link to this repository and ask it to install the launcher. It follows [docs/AI-SETUP.md](docs/AI-SETUP.md), checks each step and asks you before changing anything.
+
+**By hand:** get the scripts (`Code` > `Download ZIP` on this page, folder `autoradio`) and the APK from the [Releases](../../releases/latest) (`206-launcher-vX.apk`), put the APK in the `autoradio` folder, then:
 
 ```powershell
-.\connecter.ps1 -Ip 192.168.x.x                   # the unit's IP address
-.\audit.ps1                                       # read-only: what is on the unit
-.\sauvegarde.ps1                                  # DO THIS FIRST: backs up the unit's settings
+.\connecter.ps1 -Ip 192.168.x.x                         # the unit's IP address
+.\audit.ps1                                             # read-only: what is on the unit
+.\sauvegarde.ps1                                        # DO THIS FIRST: backs up the unit's settings
 .\deployer.ps1 -Apk .\206-launcher-v1.0.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
-.\boutons.ps1                                     # optional: reassigns BAND / MODE / CALL
+.\menage.ps1                                            # optional: lists the useless stock apps; -Appliquer disables them
+.\boutons.ps1                                           # optional: reassigns BAND / MODE / CALL (-GarderAppel keeps CALL)
 ```
 
-The APK alone is not enough: installed by hand, the launcher works, but without the permissions only ADB can grant (buttons, GPS reset, its own status bar after a reboot), without the GPS button and without Waze in its frame. The scripts do that part.
+The APK alone is not enough: installed by hand, the launcher works, but without the permissions only ADB can grant (buttons, GPS reset, its own status bar after a reboot), without the GPS button and without Waze in its frame. The scripts do that part. Every change they make is listed, with its manual command, in [docs/AI-SETUP.md](docs/AI-SETUP.md).
 
 To build it yourself instead (JDK 17+), run `.\deployer.ps1 -Freeform` from a clone of this repository: it compiles `launcher206` first.
 
@@ -130,7 +132,7 @@ Everything goes through ADB and the permissions a normal app can be granted. **N
 - The launcher is set as the home screen, and declared to the unit's own system (`config_service`) as its launcher and its **navigation app**: this is how the GPS button reaches Waze.
 - Free-form windows are turned on (Waze in its frame).
 - Permissions granted by ADB: `WRITE_SECURE_SETTINGS` (the unit clears the accessibility services at every boot: the app turns its own back on), `READ_LOGS` (buttons, see below), location, phone state.
-- Useless apps disabled: the TXZ voice assistant and its services, Google app, Android Auto, HERE Maps, the tyre pressure and camera demo apps, the stock weather app, a network test tool. The fan of the unit became much quieter.
+- Useless apps disabled (optional, `menage.ps1`): the TXZ voice assistant and its services, Google app, Android Auto, HERE Maps, the tyre pressure and camera demo apps, the stock weather app, a network test tool. The fan of the unit became much quieter.
 - The panel button map (`/great/key/panel_study.*`) is edited to reassign BAND, MODE and CALL.
 
 ## How it works (technical notes)
@@ -155,7 +157,8 @@ Everything goes through ADB and the permissions a normal app can be granted. **N
 | Folder | Content |
 |---|---|
 | `launcher206/` | The Android app (Kotlin, no third-party library) |
-| `autoradio/` | PowerShell scripts: connect, audit, back up, deploy, buttons, restore |
+| `autoradio/` | PowerShell scripts: connect, audit, back up, deploy, app cleanup, buttons, restore |
+| `docs/` | [Wireless ADB how-to](docs/ADB-WIFI.md), [setup guide for AI assistants](docs/AI-SETUP.md) |
 | `images/` | Screenshots of this page |
 
 ## Credits

@@ -19,6 +19,18 @@ Invoke-Shell $s "wm density" | Out-File -Encoding utf8 "$out\wm_density.txt"
 Invoke-Shell $s "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" |
     Out-File -Encoding utf8 "$out\lanceur.txt"
 
+# Système QF (QF001) : lanceur et appli de navigation déclarés, relus par restaurer.ps1
+$maps = (Invoke-Shell $s "getprop persist.sys.maps" | Out-String).Trim()
+$qfl = (Invoke-Shell $s "getprop persist.sys.qf.launcher" | Out-String).Trim()
+if ($maps) { $maps | Out-File -Encoding utf8 "$out\qf_maps.txt" }
+if ($qfl) { $qfl | Out-File -Encoding utf8 "$out\qf_launcher.txt" }
+$cfg = @()
+if ($qfl) { $cfg += "launcher_default_app=$qfl" }
+if ($maps) { $cfg += "navi_default_app=$maps" }
+if ($cfg) { $cfg | Out-File -Encoding utf8 "$out\qf_config.txt" }
+# Toutes les propriétés (dont la couleur des LED : persist.sys.color.light.*)
+Invoke-Shell $s "getprop" | Out-File -Encoding utf8 "$out\getprop.txt"
+
 if ($Apks) {
     New-Item -ItemType Directory -Force "$out\apk" | Out-Null
     foreach ($line in (Invoke-Shell $s "pm list packages -3 -f")) {
