@@ -56,10 +56,10 @@ class PersonalizeActivity : Activity() {
             Lang.set(this, it)   // les autres écrans se redessinent en revenant (voir lookKey)
         })
 
-        // ---- Affichage jour / nuit ----
-        page.addView(section(tr("AFFICHAGE", "DISPLAY")))
+        // ---- Thème jour / nuit ----
+        page.addView(section(tr("THÈME", "THEME")))
         page.addView(choiceRow(listOf(
-            tr("Auto (phares)", "Auto (headlights)") to "auto",
+            "Auto" to "auto",
             tr("Jour", "Day") to "day",
             tr("Nuit", "Night") to "night",
         ), Prefs.displayMode(this)) { Prefs.setDisplayMode(this, it) })
