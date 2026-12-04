@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Couleurs qui suivent la teinte choisie (menu Personnaliser). Valeurs : themes.xml / accent_themes.xml -->
 <resources>
+    <attr name="c_bg" format="color" />
     <attr name="c_accent" format="color" />
     <attr name="c_accent_dim" format="color" />
     <attr name="c_accent_soft" format="color" />

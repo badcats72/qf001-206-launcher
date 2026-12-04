@@ -153,4 +153,9 @@ internal val PT: Map<String, String> = mapOf(
     "GPS: {} satellite(s) used out of {} seen · long press to reset" to "GPS: {} satélite(s) usados de {} visíveis · toque longo para reiniciar",
     "Recent apps" to "Apps recentes",
     "Back" to "Voltar",
+    "DISPLAY" to "ECRÃ",
+    "Auto (headlights)" to "Auto (faróis)",
+    "Day" to "Dia",
+    "Night" to "Noite",
+    "Auto: white background by day, black background when the headlights are on." to "Auto: fundo branco de dia, fundo preto com os faróis ligados.",
 )

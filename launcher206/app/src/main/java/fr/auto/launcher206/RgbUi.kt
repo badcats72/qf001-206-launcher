@@ -55,19 +55,36 @@ object RgbUi {
     }
 
     private var installed = false
+    private var resumed: Activity? = null
+    private val looks = java.util.WeakHashMap<Activity, String>()
 
     /** Branche automatiquement chaque écran de l'appli (au premier appel de Palette.applyTheme). */
     fun install(app: Application) {
         if (installed) return
         installed = true
+        // Mode jour / nuit automatique : quand les phares changent l'état « nuit » d'Android,
+        // l'écran affiché se redessine dans la bonne palette (les écrans en arrière-plan
+        // le font en revenant, voir lookKey).
+        app.registerComponentCallbacks(object : android.content.ComponentCallbacks {
+            override fun onConfigurationChanged(c: android.content.res.Configuration) {
+                val a = resumed ?: return
+                val before = looks[a] ?: return
+                // configuration de l'appli (déjà à jour ici, contrairement à celle de l'écran)
+                if (Palette.lookKey(app) != before) a.recreate()
+            }
+            override fun onLowMemory() {}
+        })
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityResumed(a: Activity) { if (Prefs.color(a) == "rgb") attach(a.window.decorView) }
-            override fun onActivityPaused(a: Activity) { detach(a.window.decorView) }
-            override fun onActivityCreated(a: Activity, b: Bundle?) {}
+            override fun onActivityResumed(a: Activity) {
+                resumed = a
+                if (Prefs.color(a) == "rgb") attach(a.window.decorView)
+            }
+            override fun onActivityPaused(a: Activity) { if (resumed === a) resumed = null; detach(a.window.decorView) }
+            override fun onActivityCreated(a: Activity, b: Bundle?) { looks[a] = Palette.lookKey(a) }
             override fun onActivityStarted(a: Activity) {}
             override fun onActivityStopped(a: Activity) {}
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-            override fun onActivityDestroyed(a: Activity) {}
+            override fun onActivityDestroyed(a: Activity) { looks.remove(a) }
         })
     }
 }

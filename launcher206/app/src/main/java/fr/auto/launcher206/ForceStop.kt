@@ -119,7 +119,7 @@ class ForceStopService : AccessibilityService() {
         when (key) {
             "custom_bar" -> handler.post { applyBar() }
             // Couleur ou heure changées (menu Personnaliser) : on redessine la barre
-            "accent_color", "show_clock", "lang" -> handler.post { Lang.init(this); bar?.hide(); bar = null; applyBar() }
+            "accent_color", "show_clock", "lang", "display_mode" -> handler.post { Lang.init(this); barDay = Palette.isDay(this); bar?.hide(); bar = null; applyBar() }
         }
     }
 
@@ -153,7 +153,17 @@ class ForceStopService : AccessibilityService() {
         }, 4500)
     }
 
+    // Mode jour / nuit : la barre du haut se redessine quand on passe de l'un à l'autre (phares)
+    private var barDay: Boolean? = null
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val day = Palette.isDay(this)
+        if (barDay != null && day != barDay) { bar?.hide(); bar = null; applyBar() }
+        barDay = day
+    }
+
     override fun onServiceConnected() {
+        barDay = Palette.isDay(this)
         instance = this
         Lang.init(this)
         Prefs.prefs(this).registerOnSharedPreferenceChangeListener(prefListener)

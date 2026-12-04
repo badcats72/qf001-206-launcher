@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/c_bg"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="6dp">
@@ -90,7 +90,7 @@
                 android:includeFontPadding="false"
                 android:lineSpacingMultiplier="0.95"
                 android:text="FERMER\nWAZE ?"
-                android:textColor="@color/bg"
+                android:textColor="#FF000000"
                 android:textSize="11sp"
                 android:visibility="gone" />
         </FrameLayout>
@@ -153,7 +153,7 @@
                     android:layout_marginTop="5dp"
                     android:layout_marginEnd="40dp"
                     android:max="1000"
-                    android:progressBackgroundTint="#FF3A3434"
+                    android:progressBackgroundTint="?attr/c_stroke"
                     android:progressTint="?attr/c_accent" />
             </LinearLayout>
 

@@ -45,11 +45,38 @@ object Palette {
         R.color.panel_light to Triple(0.31f, 0.09f, 0xFF),
     )
 
+    /**
+     * Mode jour : couleurs neutres lisibles en plein soleil (fond blanc, textes foncés).
+     * Mêmes valeurs que le style DayOverlay (themes.xml). L'accent ne change pas.
+     */
+    private val DAY: Map<Int, Int> = mapOf(
+        R.color.bg to 0xFFFFFFFF.toInt(),
+        R.color.panel to 0xFFF4F4F4.toInt(),
+        R.color.panel_light to 0xFFFFFFFF.toInt(),
+        R.color.lcd to 0xFFFFF1EC.toInt(),
+        R.color.stroke to 0xFFDDDDDD.toInt(),
+        R.color.text to 0xFF1A1A1A.toInt(),
+        R.color.text_dim to 0xFF6B6B6B.toInt(),
+        R.color.accent_dim to 0xFFD2D2D2.toInt(),
+    )
+
+    /**
+     * Jour ou nuit ? « Auto » suit le mode nuit d'Android, que l'autoradio
+     * passe en nuit quand les phares s'allument (persist.sys.dark_mode_headlight).
+     */
+    fun isDay(ctx: Context): Boolean = when (Prefs.displayMode(ctx)) {
+        "day" -> true
+        "night" -> false
+        else -> (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
+
     @Volatile private var cacheKey: String? = null
     private val cache = HashMap<Int, Int>()
 
     /** Couleur d'un rôle pour un réglage donné (« 206 », « white », « h12 »). */
     fun color(ctx: Context, id: Int, key: String = Prefs.color(ctx)): Int {
+        if (isDay(ctx)) DAY[id]?.let { return it }
         val role = ROLES[id]
         if (role == null || key == "206") return ctx.getColor(id)
         val (s, v, a) = role
@@ -66,7 +93,8 @@ object Palette {
     /** Version mise en cache du réglage actuel. */
     @Synchronized fun current(ctx: Context, id: Int): Int {
         val key = Prefs.color(ctx)
-        if (key != cacheKey) { cache.clear(); cacheKey = key }
+        val ck = key + if (isDay(ctx)) "|jour" else "|nuit"
+        if (ck != cacheKey) { cache.clear(); cacheKey = ck }
         return cache.getOrPut(id) { color(ctx, id, key) }
     }
 
@@ -80,10 +108,14 @@ object Palette {
     }
 
     /** Tout ce qui change l'apparence : si cette valeur change, l'écran doit se redessiner. */
-    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx)
+    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx) + "|" + isDay(ctx)
 
     /** À appeler au début de onCreate, avant setContentView (couleur et langue). */
-    fun applyTheme(a: Activity) { Lang.init(a); RgbUi.install(a.application); a.setTheme(themeRes(a)) }
+    fun applyTheme(a: Activity) {
+        Lang.init(a); RgbUi.install(a.application)
+        a.setTheme(themeRes(a))
+        if (isDay(a)) a.theme.applyStyle(R.style.DayOverlay, true)   // mode jour par-dessus la couleur choisie
+    }
 }
 
 /** Couleur de l'interface qui suit la teinte choisie (les autres couleurs sont inchangées). */

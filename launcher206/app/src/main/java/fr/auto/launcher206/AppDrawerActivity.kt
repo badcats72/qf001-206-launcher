@@ -32,7 +32,7 @@ class AppDrawerActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
-            setBackgroundColor(getColor(R.color.bg))
+            setBackgroundColor(themed(R.color.bg))
             setPadding(dp(10), dp(6), dp(10), dp(6))
         }
         val bar = LinearLayout(this).apply {

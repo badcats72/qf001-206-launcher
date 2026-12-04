@@ -218,7 +218,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
             // Glisser vers le bas sur la barre : volet des notifications, comme la barre d'origine
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
         }.apply {
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(ctx.themed(R.color.bg))
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10f), 0, dp(10f), 0)
         }

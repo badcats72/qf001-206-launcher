@@ -362,7 +362,7 @@ class CarActivity : Activity() {
 
     private fun buildEntryForm(): FrameLayout {
         val ov = FrameLayout(this).apply {
-            setBackgroundColor(Color.argb(240, 0, 0, 0))
+            setBackgroundColor((col(R.color.bg) and 0x00FFFFFF) or (0xF0 shl 24))
             isClickable = true
         }
         val panel = LinearLayout(this).apply {

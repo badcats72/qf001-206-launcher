@@ -58,6 +58,9 @@ object Prefs {
     fun setAutoSpotify(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_spotify", v).apply()
 
     // ---- Menu Personnaliser ----
+    /** Affichage : « auto » (jour / nuit selon les phares, comme l'autoradio), « day » ou « night ». */
+    fun displayMode(ctx: Context) = sp(ctx).getString("display_mode", "auto") ?: "auto"
+    fun setDisplayMode(ctx: Context, v: String) = sp(ctx).edit().putString("display_mode", v).apply()
     /** Langue de l'interface : « fr » ou « en ». */
     fun lang(ctx: Context) = sp(ctx).getString("lang", "fr") ?: "fr"
     fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()

@@ -18,6 +18,7 @@
     <color name="warning">#FFFFC22E</color>
 
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="c_bg">@color/bg</item>
         <item name="c_accent">@color/accent</item>
         <item name="c_accent_dim">@color/accent_dim</item>
         <item name="c_accent_soft">@color/accent_soft</item>
@@ -29,9 +30,9 @@
         <item name="c_text_dim">@color/text_dim</item>
         <item name="c_panel">@color/panel</item>
         <item name="c_panel_light">@color/panel_light</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowBackground">?attr/c_bg</item>
+        <item name="android:statusBarColor">?attr/c_bg</item>
+        <item name="android:navigationBarColor">?attr/c_bg</item>
         <item name="android:colorAccent">?attr/c_accent</item>
         <item name="android:colorPrimary">?attr/c_accent</item>
         <item name="android:textColorPrimary">?attr/c_text</item>
@@ -53,5 +54,22 @@
         <item name="android:textColor">?attr/c_accent</item>
         <item name="android:letterSpacing">0.06</item>
         <item name="android:includeFontPadding">false</item>
+    </style>
+    <!--
+        Mode jour (lisible en plein soleil) : posé PAR-DESSUS le thème de couleur choisi
+        (Palette.applyTheme). Seules les couleurs neutres changent : fond blanc, textes foncés,
+        cadres gris clair. La couleur d'accent (orange 206 ou autre) reste la même.
+        Valeurs identiques à Palette.DAY (couleurs utilisées dans le code).
+    -->
+    <style name="DayOverlay">
+        <item name="c_bg">#FFFFFFFF</item>
+        <item name="c_panel">#FFF4F4F4</item>
+        <item name="c_panel_light">#FFFFFFFF</item>
+        <item name="c_lcd">#FFFFF1EC</item>
+        <item name="c_stroke">#FFDDDDDD</item>
+        <item name="c_text">#FF1A1A1A</item>
+        <item name="c_text_dim">#FF6B6B6B</item>
+        <item name="c_accent_dim">#FFD2D2D2</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

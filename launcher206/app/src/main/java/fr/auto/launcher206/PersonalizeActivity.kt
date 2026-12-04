@@ -56,6 +56,19 @@ class PersonalizeActivity : Activity() {
             Lang.set(this, it)   // les autres écrans se redessinent en revenant (voir lookKey)
         })
 
+        // ---- Affichage jour / nuit ----
+        page.addView(section(tr("AFFICHAGE", "DISPLAY")))
+        page.addView(choiceRow(listOf(
+            tr("Auto (phares)", "Auto (headlights)") to "auto",
+            tr("Jour", "Day") to "day",
+            tr("Nuit", "Night") to "night",
+        ), Prefs.displayMode(this)) { Prefs.setDisplayMode(this, it) })
+        page.addView(TextView(this).apply {
+            text = tr("Auto : fond blanc le jour, fond noir quand les phares sont allumés.",
+                "Auto: white background by day, black background when the headlights are on.")
+            textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
+        })
+
         // ---- Couleur ----
         page.addView(section(tr("COULEUR", "COLOUR")))
         val swatches = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -237,7 +250,7 @@ class PersonalizeActivity : Activity() {
 
         val root = ScrollView(this).apply {
             fitsSystemWindows = true
-            setBackgroundColor(getColor(R.color.bg))
+            setBackgroundColor(themed(R.color.bg))
             addView(page)
         }
         setContentView(root)
@@ -259,7 +272,7 @@ class PersonalizeActivity : Activity() {
     private fun circle(color: Int, selected: Boolean) = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(color)
-        if (selected) setStroke(dp(3), Color.WHITE)
+        if (selected) setStroke(dp(3), themed(R.color.text))
     }
 
     private fun swatch(name: String, key: String, selected: Boolean) = LinearLayout(this).apply {
@@ -271,7 +284,7 @@ class PersonalizeActivity : Activity() {
                 shape = GradientDrawable.OVAL
                 gradientType = GradientDrawable.SWEEP_GRADIENT
                 colors = IntArray(7) { Color.HSVToColor(floatArrayOf(it * 60f, 0.9f, 1f)) }
-                if (selected) setStroke(dp(3), Color.WHITE)
+                if (selected) setStroke(dp(3), themed(R.color.text))
             } else circle(Palette.color(this@PersonalizeActivity, R.color.accent, key), selected)
         }, LinearLayout.LayoutParams(dp(44), dp(44)))
         addView(TextView(context).apply {

@@ -30,17 +30,18 @@ class MapBackgroundView @JvmOverloads constructor(
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565)
         val c = Canvas(bmp)
         val s = resources.displayMetrics.density
-        c.drawColor(Color.rgb(0x08, 0x08, 0x09))
+        val day = Palette.isDay(context)   // mode jour : fausse carte claire
+        c.drawColor(if (day) Color.rgb(0xF2, 0xF2, 0xF2) else Color.rgb(0x08, 0x08, 0x09))
 
         // Quadrillage très discret
-        val grid = Paint().apply { color = Color.rgb(0x11, 0x11, 0x13); strokeWidth = 1f * s }
+        val grid = Paint().apply { color = if (day) Color.rgb(0xE6, 0xE6, 0xE6) else Color.rgb(0x11, 0x11, 0x13); strokeWidth = 1f * s }
         val step = 56f * s
         var x = step / 2; while (x < w) { c.drawLine(x, 0f, x, h.toFloat(), grid); x += step }
         var y = step / 2; while (y < h) { c.drawLine(0f, y, w.toFloat(), y, grid); y += step }
 
         // Trois axes un peu plus marqués
         val road = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = 4f * s; color = Color.rgb(0x1C, 0x1C, 0x1F)
+            style = Paint.Style.STROKE; strokeWidth = 4f * s; color = if (day) Color.rgb(0xD6, 0xD6, 0xD6) else Color.rgb(0x1C, 0x1C, 0x1F)
             strokeCap = Paint.Cap.ROUND
         }
         c.drawPath(Path().apply { moveTo(-10f, h * 0.68f); cubicTo(w * 0.3f, h * 0.6f, w * 0.6f, h * 0.78f, w + 10f, h * 0.62f) }, road)
