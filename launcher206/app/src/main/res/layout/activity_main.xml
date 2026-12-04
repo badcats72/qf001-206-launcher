@@ -133,7 +133,7 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:textColor="?attr/c_text"
-                    android:textSize="15sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/trackArtist"
@@ -142,7 +142,8 @@
                     android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:textColor="?attr/c_text_dim"
+                    android:alpha="0.75"
+                    android:textColor="?attr/c_text"
                     android:textSize="12sp" />
 
                 <ProgressBar
