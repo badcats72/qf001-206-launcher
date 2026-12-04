@@ -1,7 +1,7 @@
 # 206 Launcher
 
 A custom home screen and a set of ADB scripts for the cheap Android head units built on the **QF001** platform
-(Unisoc **UIS7862s**, 1024x600 screen), sold under many brand names: **Hizpo, AWESAFE, Ossuret, Podofo, SMARTY Trend, ROCO K706**… (see [Same unit, other names](#same-unit-other-names)).
+(Unisoc **UIS7862s**, 1024x600 screen), sold under many brand names: **Hizpo, Junsun, AWESAFE, Ossuret, Podofo, SMARTY Trend, ROCO K706**… (see [Same unit, other names](#same-unit-other-names)).
 Made for **Peugeot 206**, but the launcher works in any car fitted with this kind of unit.
 
 > [!IMPORTANT]
@@ -64,6 +64,7 @@ This head unit is the same hardware sold under many brands, often as a "7 inch A
 | Brand / model | Notes |
 |---|---|
 | **Hizpo** | tested unit |
+| **Junsun** | same hardware |
 | **AWESAFE** | same hardware |
 | **Ossuret** | same hardware |
 | **Podofo** | same hardware |
