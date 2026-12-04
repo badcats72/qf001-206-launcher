@@ -1,5 +1,7 @@
 # 206 Launcher
 
+![206 Launcher: an open source launcher for the Peugeot 206 head unit (QF001 / UIS7862)](images/banner.jpg)
+
 A custom home screen and a set of ADB scripts for the cheap Android head units built on the **QF001** platform
 (Unisoc **UIS7862s**, 1024x600 screen), sold under many brand names: **Hizpo, Junsun, AWESAFE, Ossuret, Podofo, SMARTY Trend, ROCO K706**… (see [Same unit, other names](#same-unit-other-names)).
 Made for **Peugeot 206**, but the launcher works in any car fitted with this kind of unit.
