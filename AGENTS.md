@@ -10,4 +10,4 @@ Essential rules (details in AI-SETUP.md):
 - Check every result against the guide; if the unit behaves differently, stop and explain.
 - The project was tested on one QF001 unit (Unisoc UIS7862s, real Android 10): verify, do not assume.
 
-Code layout: `launcher206/` (Android app, Kotlin), `autoradio/` (PowerShell + ADB scripts), `docs/`. UI texts are written in French and English side by side: `tr("…", "…")`.
+Code layout: `launcher206/` (Android app, Kotlin), `autoradio/` (PowerShell + ADB scripts), `docs/`. UI texts are written in French and English side by side, `tr("…", "…")`; German, Italian, Spanish, Portuguese, Dutch and Polish are in `Translations*.kt`, keyed by the English text.

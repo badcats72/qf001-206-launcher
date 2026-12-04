@@ -57,7 +57,7 @@ If `config_service` or `mcu_service` is missing, this is not a QF unit: the laun
 ## Step 4. Install the launcher
 
 ```powershell
-.\deployer.ps1 -Apk .\206-launcher-v1.2.apk -Freeform
+.\deployer.ps1 -Apk .\206-launcher-v1.3.apk -Freeform
 ```
 
 (Without `-Apk`, it builds from `launcher206/` first.) What it does, with the manual equivalent:
@@ -151,4 +151,4 @@ Re-enables the disabled apps, restores the stock launcher and navigation app (pr
 
 ## Adapting the project
 
-See the README's **Customising** section: MODE button apps (`MODE_CYCLE` in `KeyActions.kt`), car outlines (`tools/silhouette.ps1`, `CarModels.kt`), colour presets (`Palette.kt`, `tools/generer_couleurs.ps1`), translations (`tr("français", "English")` next to each text).
+See the README's **Customising** section: MODE button apps (`MODE_CYCLE` in `KeyActions.kt`), car outlines (`tools/silhouette.ps1`, `CarModels.kt`), colour presets (`Palette.kt`, `tools/generer_couleurs.ps1`), translations (`tr("français", "English")` next to each text; other languages in `Translations*.kt`, keyed by the English text, `{}` for inserted values).

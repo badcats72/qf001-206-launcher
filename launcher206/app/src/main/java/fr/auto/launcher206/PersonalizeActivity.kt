@@ -52,7 +52,7 @@ class PersonalizeActivity : Activity() {
 
         // ---- Langue ----
         page.addView(section("LANGUE / LANGUAGE"))
-        page.addView(choiceRow(listOf("Français" to "fr", "English" to "en"), Prefs.lang(this)) {
+        page.addView(choiceRow(Lang.LANGUAGES.map { (code, name) -> name to code }, Prefs.lang(this)) {
             Lang.set(this, it)   // les autres écrans se redessinent en revenant (voir lookKey)
         })
 

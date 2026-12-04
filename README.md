@@ -19,7 +19,7 @@ Made for **Peugeot 206**, but the launcher works in any car fitted with this kin
 | **Customise menu** | **Customise menu (continued)** |
 | <a href="images/customise-menu.png"><img src="images/customise-menu.png" width="420" alt="Customise menu"></a> | <a href="images/customise-menu-2.png"><img src="images/customise-menu-2.png" width="420" alt="Customise menu, continued"></a> |
 
-**The interface is available in English and French** (Customise menu).
+**The interface is available in English, French, German, Italian, Spanish, Portuguese, Dutch and Polish** (Customise menu).
 
 Real screenshots of the unit (1024x600). The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution.
 
@@ -83,7 +83,7 @@ Done once on the unit's screen, about 10 minutes: see the step-by-step guide **[
 .\connecter.ps1 -Ip xxx.xxx.x.x                         # the unit's IP address
 .\audit.ps1                                             # read-only: what is on the unit
 .\sauvegarde.ps1                                        # DO THIS FIRST: backs up the unit's settings
-.\deployer.ps1 -Apk .\206-launcher-v1.2.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
+.\deployer.ps1 -Apk .\206-launcher-v1.3.apk -Freeform   # installs, grants permissions, sets as home (then reboots)
 .\menage.ps1                                            # optional: lists the useless stock apps; -Appliquer disables them
 .\boutons.ps1                                           # optional: reassigns BAND / MODE / CALL (-GarderAppel keeps CALL)
 ```
@@ -102,7 +102,7 @@ Touch the car outline at the top of the fuel screen to open the **Customise** me
 
 | Setting | Choices |
 |---|---|
-| Language | Français or English |
+| Language | Français, English, Deutsch, Italiano, Español, Português, Nederlands, Polski. French and English were written with the project; the other languages were translated by Claude and checked on the unit, corrections from native speakers are welcome (open an issue) |
 | Colour | 206 orange (default), red, amber, green, cyan, blue, purple, pink, white, any hue on the free colour bar, or **RGB** (the whole launcher slowly cycles through the rainbow, in sync with the LEDs: mostly for fun). The whole interface follows, status bar included |
 | Button LEDs | **Default** (the colour set in the unit's settings), **Theme** (follows the interface colour; each preset was calibrated by eye on the tested unit, and an "Adjust LEDs" bar fine-tunes it), **Custom** (a colour of your own, independent of the interface, previewed live on the LEDs), **RGB**: a smooth **rainbow** cycle, or the unit's own **breathing** effect |
 | Car outline | 206, 206 CC, 206 SW or 206 Sedan (shown on the home screen and the fuel screen) |
