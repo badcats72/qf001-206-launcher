@@ -51,9 +51,9 @@ Black interface, with the red-orange of the 206's dashboard lighting (instrument
 
 ## Tested unit
 
-| Unit | Platform | Chip | Real Android | Screen | Car |
-|---|---|---|---|---|---|
-| Hizpo 7" | QF001 (ROCO K706) | Unisoc UIS7862s | 10 (announced as 14) | 1024x600, 160 dpi | Peugeot 206cc 2.0 16V |
+| Unit | Platform | Chip | RAM + storage | Real Android | Screen | Car |
+|---|---|---|---|---|---|---|
+| Hizpo 7" | QF001 (ROCO K706) | Unisoc UIS7862s | 8 GB + 128 GB (as sold) | 10 (announced as 14) | 1024x600, 160 dpi | Peugeot 206cc 2.0 16V |
 
 Other QF001 units should behave the same, but are not tested. If you try one, please [open an issue](../../issues) with your unit's model and what works or not.
 
@@ -70,6 +70,10 @@ This head unit is the same hardware sold under many brands, often as a "7 inch A
 | **Podofo** | same hardware |
 | **SMARTY Trend** | same hardware |
 | **ROCO K706** | name of the platform's reference board |
+
+The same unit is sold in several memory sizes: **1 GB + 32 GB, 2 GB + 32 GB, 3 GB + 32 GB, 4 GB + 32 GB, 6 GB + 64 GB and 8 GB + 128 GB** (RAM + storage, as advertised). The tested one is the 8 GB + 128 GB. On the smaller versions, the launcher should work the same, but Waze in its frame plus Spotify may feel heavier: the app cleanup below helps the most there.
+
+**Lighter and smoother:** in use, the unit feels more fluid after the setup. The optional app cleanup (`menage.ps1`) stops the preinstalled apps that ran all the time for nothing (voice assistant, demo apps, a network test tool…), which frees memory and processor time; on the tested unit, the fan also became much quieter. The launcher itself is a small app (about 1.3 MB) with no third-party library.
 
 How to recognise it: the system settings show a version starting with `QF001`, the factory settings ask for a code (`114477` turns on the developer options), and the unit announces "Android 14" while really running Android 10 on a Unisoc UIS7862s. Seen under another name? Please [open an issue](../../issues) and it will be added.
 
