@@ -90,6 +90,8 @@ Why these are needed:
 .\menage.ps1 -Appliquer # disables (pm disable-user), reversible
 ```
 
+**Before that, ask the user which optional equipment their car has**: a reversing camera, tyre pressure sensors (TPMS), an OBD dongle. With TPMS sensors add `-GarderPneus`, with a camera app in use add `-GarderCamera` (or skip `menage.ps1`). The reversing camera image itself is handled by the unit's system and is not affected; the OBD app (Torque) and the camera app ("AUX", `com.qf.backcar`) are only hidden from the launcher's app drawer, never disabled.
+
 Show the dry-run list to the user and ask before applying. Notable entries: the TXZ voice assistant (runs constantly, heats the unit, the fan gets loud), Google app, Android Auto, **ZLink (wireless CarPlay / Android Auto: keep it if the user uses it)**, HERE Maps, demo apps, the stock weather app, Magic iPerf.
 
 Never disable: `com.qf.*` apps other than `com.qf.weather2` (car settings, Bluetooth, CAN box `com.qf.vehicle`, `com.qf.keystudy` which holds the button map, `com.qf.framework` which hosts the MCU service), `com.android.*` system apps, Google Play services.

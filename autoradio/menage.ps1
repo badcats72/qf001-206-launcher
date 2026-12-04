@@ -4,7 +4,8 @@
 # À lancer APRÈS sauvegarde.ps1. Annuler : .\restaurer.ps1 -Dossier .\sauvegarde_...
 # Usage : .\menage.ps1            (montre ce qui serait désactivé, sans rien faire)
 #         .\menage.ps1 -Appliquer (désactive)
-param([switch]$Appliquer)
+#         .\menage.ps1 -GarderPneus -GarderCamera -Appliquer   (garde l'appli de pression des pneus / la caméra)
+param([switch]$Appliquer, [switch]$GarderPneus, [switch]$GarderCamera)
 . "$PSScriptRoot\commun.ps1"
 $s = Get-AutoradioSerial
 
@@ -19,13 +20,17 @@ $liste = [ordered]@{
     "com.google.android.projection.gearhead"  = "Android Auto (inutile : l'autoradio EST l'écran)"
     "com.zjinnova.zlink"                   = "ZLink (CarPlay / Android Auto sans fil pour téléphone) : à garder si tu t'en sers"
     "com.here.app.maps"                    = "HERE Maps (doublon de Waze / Google Maps)"
-    "com.fvsm.camera"                      = "Démo caméra"
-    "com.syt.tmps"                         = "Pression des pneus (sans capteurs installés)"
+    "com.fvsm.camera"                      = "Appli caméra (gardez-la avec -GarderCamera si vous avez une caméra)"
+    "com.syt.tmps"                         = "Pression des pneus (gardez-la avec -GarderPneus si vous avez des capteurs)"
     "com.google.android.ims"               = "Services d'appel IMS de Google (inutiles sans forfait VoLTE)"
     "com.sprd.powersavemodelauncher"       = "Accueil « économie d'énergie » d'Unisoc"
     "com.qf.weather2"                      = "Météo d'origine (se lance à chaque démarrage)"
     "com.nextdoordeveloper.miperf.miperf"  = "Magic iPerf, test réseau (tourne en fond, ~160 Mo)"
 }
+
+# Équipements en option : on garde leurs applis si on les utilise
+if ($GarderPneus) { $liste.Remove("com.syt.tmps") }
+if ($GarderCamera) { $liste.Remove("com.fvsm.camera") }
 
 $present = (Invoke-Shell $s "pm list packages" | ForEach-Object { $_ -replace "^package:", "" })
 $desactives = (Invoke-Shell $s "pm list packages -d" | ForEach-Object { $_ -replace "^package:", "" })

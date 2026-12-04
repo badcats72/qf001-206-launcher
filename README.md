@@ -1,7 +1,7 @@
 # 206 Launcher
 
 A custom home screen and a set of ADB scripts for the cheap Android head units built on the **QF001** platform
-(Unisoc **UIS7862s**, 1024x600 screen, sold as Hizpo, ROCO K706 and many other names).
+(Unisoc **UIS7862s**, 1024x600 screen), sold under many brand names: **Hizpo, AWESAFE, Ossuret, Podofo, SMARTY Trend, ROCO K706**… (see [Same unit, other names](#same-unit-other-names)).
 Made for **Peugeot 206**, but the launcher works in any car fitted with this kind of unit.
 
 > [!IMPORTANT]
@@ -56,6 +56,29 @@ Black interface, with the red-orange of the 206's dashboard lighting (instrument
 | Hizpo 7" | QF001 (ROCO K706) | Unisoc UIS7862s | 10 (announced as 14) | 1024x600, 160 dpi | Peugeot 206cc 2.0 16V |
 
 Other QF001 units should behave the same, but are not tested. If you try one, please [open an issue](../../issues) with your unit's model and what works or not.
+
+### Same unit, other names
+
+This head unit is the same hardware sold under many brands, often as a "7 inch Android car radio for Peugeot 206 / 206 CC / 206 SW" (2-DIN, with a frame for the car). Known names:
+
+| Brand / model | Notes |
+|---|---|
+| **Hizpo** | tested unit |
+| **AWESAFE** | same hardware |
+| **Ossuret** | same hardware |
+| **Podofo** | same hardware |
+| **SMARTY Trend** | same hardware |
+| **ROCO K706** | name of the platform's reference board |
+
+How to recognise it: the system settings show a version starting with `QF001`, the factory settings ask for a code (`114477` turns on the developer options), and the unit announces "Android 14" while really running Android 10 on a Unisoc UIS7862s. Seen under another name? Please [open an issue](../../issues) and it will be added.
+
+### Optional equipment: reversing camera, OBD, tyre pressure
+
+These units can take a **reversing camera**, an **OBD dongle** and **tyre pressure sensors (TPMS)**. This project was set up and tested **without** them, but nothing in it removes their support:
+
+- **Reversing camera:** shown by the unit's own system when reverse gear is engaged, above the launcher, as before. The launcher only hides its app ("AUX") from the app drawer: long press > "Show in the list again" if you want it back.
+- **OBD:** the preinstalled Torque app is only hidden from the app drawer, same as above.
+- **Tyre pressure (TPMS) and camera apps:** `menage.ps1` (optional app cleanup) disables the stock TPMS app and a camera app by default. If you use them, run `.\menage.ps1 -GarderPneus -GarderCamera -Appliquer`, or simply skip `menage.ps1`. An AI assistant following [docs/AI-SETUP.md](docs/AI-SETUP.md) asks you about this first.
 
 ## What you need
 
