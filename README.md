@@ -18,12 +18,14 @@ Made for **Peugeot 206**, but the launcher works in any car fitted with this kin
 | Fuel log | Maintenance |
 |---|---|
 | <a href="images/fuel-log.png"><img src="images/fuel-log.png" width="420" alt="Fuel log"></a> | <a href="images/maintenance.png"><img src="images/maintenance.png" width="420" alt="Maintenance"></a> |
+| **Day mode: home screen** | **Day mode: theme and text size** |
+| <a href="images/home-day.png"><img src="images/home-day.png" width="420" alt="Home screen in day mode"></a> | <a href="images/customise-day.png"><img src="images/customise-day.png" width="420" alt="Customise menu in day mode: theme and text size"></a> |
 | **Customise menu** | **Customise menu (continued)** |
 | <a href="images/customise-menu.png"><img src="images/customise-menu.png" width="420" alt="Customise menu"></a> | <a href="images/customise-menu-2.png"><img src="images/customise-menu-2.png" width="420" alt="Customise menu, continued"></a> |
 
 **The interface is available in English, French, German, Italian, Spanish, Portuguese, Dutch and Polish** (Customise menu).
 
-Real screenshots of the unit (1024x600). The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution.
+Real screenshots of the unit (1024x600). **Day mode** (white background, readable in full sunlight) switches with the headlights; the other screenshots are in night mode. The Customise menu is shown in blue, one of the available colours. Click an image to see it at its real resolution.
 
 ## Why
 
@@ -33,11 +35,14 @@ The stock launcher is a generic one made for every car: a speedometer, a weather
 
 Black interface, with the red-orange of the 206's dashboard lighting (instruments, clock and trip display, climate control) (other colours available, see [Customising](#customising)).
 
+**Day and night:** by day, a white background with a darker accent colour, much easier to read in full sunlight; at night, the black interface. In **Auto**, the launcher follows the unit, which switches with the headlights. **Text size** can be set too (Small, Normal, Large).
+
 - **Waze in a large frame** on the home screen (a free-form window), started by itself when the unit boots or wakes up (ignition back on). A "close Waze" square (press twice).
 - **Compact Spotify strip**: cover, title, artist, progress. Spotify is started in the background with the ignition. No on-screen controls: the steering wheel and the unit's buttons already do that.
 - **Its own status bar**, replacing the stock one: home, clock (optional), GPS satellites, Bluetooth, Wi-Fi, mobile network, battery voltage, volume, recent apps, back. Pull down for the notifications. It steps aside for full-screen videos.
 - **Fuel log**: fill-ups, L/100 km by the full-tank method, cost per 100 km, history with edit and delete, a warning on unusual values. LCD-style figures.
 - **Maintenance reminders** for the 206 2.0 16V (oil and filters, spark plugs, timing belt, brake pads, tyres, MOT), by distance and by date. A small wrench appears next to the fuel figure when something is due.
+- **Mileage from the GPS:** once you have entered the odometer reading, it moves on by itself with the distance measured by the GPS, and the distance of the next fill-up is filled in for you. Both are estimates and can be corrected at any time.
 - **Physical buttons reassigned** (see `autoradio/boutons.ps1`):
 
   | Button | Stock | Now |
@@ -49,7 +54,7 @@ Black interface, with the red-orange of the 206's dashboard lighting (instrument
 
 - **GPS reset** without rebooting, on demand: long press on the GPS icon of the status bar, or the CALL button.
 - **App drawer**: long press to add an app to the shortcuts or to hide it from the list.
-- **Customise menu**: touch the car outline on the fuel screen. Colour, car outline, clock, navigation app, music player.
+- **Customise menu**: touch the car outline on the fuel screen. Language, theme (day / night), text size, colour, button LEDs, car outline, clock, navigation app, music player.
 
 ## Tested unit
 
@@ -133,10 +138,13 @@ Touch the car outline at the top of the fuel screen to open the **Customise** me
 | Setting | Choices |
 |---|---|
 | Language | Français, English, Deutsch, Italiano, Español, Português, Nederlands, Polski. French and English were written with the project; the other languages were translated by Claude and checked on the unit, corrections from native speakers are welcome (open an issue) |
+| Theme | **Auto** (follows the unit: day by default, night when the headlights are on), **Day** (white background, darker accent colour for sunlight) or **Night** (black background) |
+| Text size | **Small**, **Normal** (default, 15% larger) or **Large** (25% larger): the whole launcher and the status bar |
 | Colour | 206 orange (default), red, amber, green, cyan, blue, purple, pink, white, any hue on the free colour bar, or **RGB** (the whole launcher slowly cycles through the rainbow, in sync with the LEDs: mostly for fun). The whole interface follows, status bar included |
 | Button LEDs | **Default** (the colour set in the unit's settings), **Theme** (follows the interface colour; each preset was calibrated by eye on the tested unit, and an "Adjust LEDs" bar fine-tunes it), **Custom** (a colour of your own, independent of the interface, previewed live on the LEDs), **RGB**: a smooth **rainbow** cycle, or the unit's own **breathing** effect |
 | Car outline | 206, 206 CC, 206 SW or 206 Sedan (shown on the home screen and the fuel screen) |
-| Text under the outline | Free text, e.g. `PEUGEOT 206 1.4 HDI` |
+| Text under the outline | Free text, up to 28 characters, e.g. `PEUGEOT 206 1.4 HDI` |
+| Touch sounds | Off (default) or On. Experimental, see [Known problems](#known-problems) |
 | Status bar | With or without the clock |
 | Navigation | **Waze** or **Google Maps**: the app shown in the home screen frame and opened by the GPS button |
 | Music strip | **Spotify only**, or **any player** (Deezer, YouTube Music, Apple Music, the unit's own player…): the strip shows the one that is playing |
@@ -185,6 +193,8 @@ Everything goes through ADB and the permissions a normal app can be granted. **N
 
 - The GPS button sometimes hides Waze instead of showing it. Under watch.
 - The Google Maps and "any player" options are built but not tested in the car (I use Waze and Spotify).
+- Touch sounds (off by default) are experimental: the sound is too harsh and lowers the music while it plays. To be reworked.
+- The GPS mileage is an estimate: it cuts corners slightly and counts nothing without a GPS fix (tunnels, cold start).
 - Return to the home screen at wake-up: fixed (the unit was force-stopping the launcher before sleep), still being confirmed over several days.
 - ADB over Wi-Fi must be turned on again after a full reboot of the unit (sleep is fine).
 

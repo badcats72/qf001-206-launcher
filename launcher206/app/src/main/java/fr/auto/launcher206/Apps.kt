@@ -43,8 +43,8 @@ object Prefs {
     private fun sp(ctx: Context) = ctx.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 
     /** true : Waze s'ouvre dans le cadre ; false : plein écran. */
-    fun wazeInFrame(ctx: Context) = sp(ctx).getBoolean("waze_in_frame", true)
-    fun setWazeInFrame(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("waze_in_frame", v).apply()
+    /** Waze toujours dans le cadre de l'accueil (le plein écran par appui long a été retiré). */
+    @Suppress("UNUSED_PARAMETER") fun wazeInFrame(ctx: Context) = true
 
     /** true : barre du haut « 206 » (orange) ; false : barre d'origine. */
     fun customBar(ctx: Context) = sp(ctx).getBoolean("custom_bar", true)

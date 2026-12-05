@@ -66,8 +66,6 @@ internal val DE: Map<String, String> = mapOf(
     "START" to "STARTEN",
     "Tap to open {}" to "Tippen, um {} zu öffnen",
     "CLOSE\n{}?" to "{}\nSCHLIESSEN?",
-    "Opens in this frame · long press: full screen" to "Öffnet in diesem Rahmen · lange drücken: Vollbild",
-    "Opens full screen · long press: in the frame" to "Öffnet im Vollbild · lange drücken: im Rahmen",
     "starting…" to "startet…",
     "tap the cover to open Spotify" to "auf das Cover tippen, um Spotify zu öffnen",
     "Music access needed" to "Zugriff auf Musik erforderlich",

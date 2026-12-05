@@ -81,7 +81,6 @@ class MainActivity : Activity() {
     }
 
     private lateinit var wazePanel: View
-    private lateinit var wazeModeText: TextView
     private lateinit var spotifyPanel: View
     private lateinit var albumArt: ImageView
     private lateinit var trackTitle: TextView
@@ -138,7 +137,6 @@ class MainActivity : Activity() {
         if (savedInstanceState == null) checkGpsButton(intent)
 
         wazePanel = findViewById(R.id.wazePanel)
-        wazeModeText = findViewById(R.id.wazeModeText)
         spotifyPanel = findViewById(R.id.spotifyPanel)
         albumArt = findViewById(R.id.albumArt)
         trackTitle = findViewById(R.id.trackTitle)
@@ -157,10 +155,6 @@ class MainActivity : Activity() {
 
         // Waze : lancé uniquement quand on touche le cadre
         wazePanel.setOnClickListener { AppLauncher.launchWaze(this, wazePanel) }
-        wazePanel.setOnLongClickListener {
-            Prefs.setWazeInFrame(this, !Prefs.wazeInFrame(this))
-            updateWazeModeText(); true
-        }
 
         // Spotify : affichage seul (les commandes sont sur l'autoradio).
         // Toucher la zone ouvre Spotify ; le lecteur n'écoute QUE Spotify (voir pickController).
@@ -241,10 +235,6 @@ class MainActivity : Activity() {
         val name = AppLauncher.navName(this)
         findViewById<TextView>(R.id.navTapText).text = tr("Toucher pour lancer $name", "Tap to open $name")
         forceStopText.text = tr("FERMER\n${name.uppercase()} ?", "CLOSE\n${name.uppercase()}?")
-        wazeModeText.text = if (Prefs.wazeInFrame(this))
-            tr("S'ouvre dans ce cadre · appui long : plein écran", "Opens in this frame · long press: full screen")
-        else
-            tr("S'ouvre en plein écran · appui long : dans le cadre", "Opens full screen · long press: in the frame")
     }
 
     /** Remet Waze dans son cadre s'il tourne encore en arrière-plan (jamais s'il a été fermé). */

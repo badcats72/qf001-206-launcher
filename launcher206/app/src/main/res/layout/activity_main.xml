@@ -43,14 +43,6 @@
                 android:text="@string/tap_waze"
                 android:textColor="?attr/c_text"
                 android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/wazeModeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?attr/c_text_dim"
-                android:textSize="12sp" />
         </LinearLayout>
     </FrameLayout>
 
