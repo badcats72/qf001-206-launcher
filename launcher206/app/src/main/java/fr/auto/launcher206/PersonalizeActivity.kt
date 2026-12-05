@@ -327,6 +327,7 @@ class PersonalizeActivity : Activity() {
             setText(CarModels.caption(this@PersonalizeActivity))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
             setSelectAllOnFocus(true)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(CarModels.CAPTION_MAX))   // reste sur une ligne, centré
         }
         AlertDialog.Builder(this)
             .setTitle(tr("Texte sous la silhouette", "Text under the outline"))

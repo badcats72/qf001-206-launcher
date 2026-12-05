@@ -121,7 +121,9 @@ class CarActivity : Activity() {
             setPadding(dp(10), dp(2), dp(10), dp(2))
             setOnClickListener { startActivity(android.content.Intent(this@CarActivity, PersonalizeActivity::class.java)) }
         }
-        val carRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val carRow = LinearLayout(this).apply { gravity = Gravity.CENTER }   // centré sur la largeur du texte
+        // Cale invisible de la largeur de l'icône palette : la voiture reste au centre exact
+        carRow.addView(View(this), LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(6) })
         carRow.addView(CarView(this), LinearLayout.LayoutParams(dp(150), dp(42)))
         carRow.addView(android.widget.ImageView(this).apply {
             setImageResource(R.drawable.ic_palette)
@@ -132,6 +134,8 @@ class CarActivity : Activity() {
             text = CarModels.caption(this@CarActivity)
             typeface = Fonts.wide(this@CarActivity); textSize = 10f
             letterSpacing = 0.08f
+            gravity = Gravity.CENTER; maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
             setTextColor(col(R.color.accent_dark))
             setPadding(0, dp(5), 0, 0)

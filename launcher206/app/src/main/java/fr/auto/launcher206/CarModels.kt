@@ -37,6 +37,9 @@ object CarModels {
     fun label(key: String) = ALL.firstOrNull { it.key == key }?.label ?: default().label
 
     /** Texte sous la silhouette de l'écran conso (modifiable dans le menu). */
+    /** Longueur maximale du texte sous la silhouette (ex. « PEUGEOT 206 SEDAN 1,8L 16S » = 26). */
+    const val CAPTION_MAX = 28
+
     fun caption(ctx: Context): String =
         Prefs.prefs(ctx).getString("car_caption", null) ?: "PEUGEOT 206cc"
     fun setCaption(ctx: Context, v: String) = Prefs.prefs(ctx).edit().putString("car_caption", v).apply()
