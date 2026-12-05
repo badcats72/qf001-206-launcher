@@ -195,8 +195,9 @@ class StatusBarOverlay(private val service: AccessibilityService) {
     }
 
     /** Taille commune à toutes les icônes et à tous les chiffres de la barre. */
-    private val ICON_DP = 26f
-    private val TEXT_SP = 18f
+    /** Elles suivent le réglage « Taille du texte » (petit / normal / grand). */
+    private val ICON_DP = 26f * Prefs.textScale(ctx)
+    private val TEXT_SP = 18f * Prefs.textScale(ctx)
 
     private fun cell(vararg views: View) = LinearLayout(ctx).apply {
         gravity = Gravity.CENTER

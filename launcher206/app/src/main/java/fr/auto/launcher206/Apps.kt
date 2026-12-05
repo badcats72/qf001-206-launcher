@@ -61,6 +61,10 @@ object Prefs {
     /** Affichage : « auto » (jour / nuit selon les phares, comme l'autoradio), « day » ou « night ». */
     fun displayMode(ctx: Context) = sp(ctx).getString("display_mode", "auto") ?: "auto"
     fun setDisplayMode(ctx: Context, v: String) = sp(ctx).edit().putString("display_mode", v).apply()
+    /** Taille du texte : « small », « normal » ou « large » (écart volontairement réduit). */
+    fun textSize(ctx: Context) = sp(ctx).getString("text_size", "normal") ?: "normal"
+    fun setTextSize(ctx: Context, v: String) = sp(ctx).edit().putString("text_size", v).apply()
+    fun textScale(ctx: Context): Float = when (textSize(ctx)) { "small" -> 0.9f; "large" -> 1.15f; else -> 1f }
     /** Langue de l'interface : « fr » ou « en ». */
     fun lang(ctx: Context) = sp(ctx).getString("lang", "fr") ?: "fr"
     fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()

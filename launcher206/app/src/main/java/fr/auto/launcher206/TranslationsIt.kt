@@ -153,5 +153,8 @@ internal val IT: Map<String, String> = mapOf(
     "THEME" to "TEMA",
     "Day" to "Giorno",
     "Night" to "Notte",
-    "Auto: white background by day, black background when the headlights are on." to "Auto: sfondo bianco di giorno, sfondo nero con i fari accesi.",
+    "TEXT SIZE" to "DIMENSIONE DEL TESTO",
+    "Small" to "Piccolo",
+    "Normal" to "Normale",
+    "Large" to "Grande",
 )

@@ -108,13 +108,24 @@ object Palette {
     }
 
     /** Tout ce qui change l'apparence : si cette valeur change, l'écran doit se redessiner. */
-    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx) + "|" + isDay(ctx)
+    fun lookKey(ctx: Context) = Prefs.color(ctx) + "|" + Prefs.carModel(ctx) + "|" + CarModels.caption(ctx) + "|" + Prefs.lang(ctx) + "|" + isDay(ctx) + "|" + Prefs.textSize(ctx)
 
-    /** À appeler au début de onCreate, avant setContentView (couleur et langue). */
+    /** À appeler au début de onCreate, avant setContentView (couleur, langue, taille du texte). */
     fun applyTheme(a: Activity) {
         Lang.init(a); RgbUi.install(a.application)
+        applyTextScale(a)
         a.setTheme(themeRes(a))
         if (isDay(a)) a.theme.applyStyle(R.style.DayOverlay, true)   // mode jour par-dessus la couleur choisie
+    }
+
+    /** Taille du texte : agit sur tous les textes en « sp » de l'écran (pas sur les marges ni les icônes). */
+    @Suppress("DEPRECATION")
+    private fun applyTextScale(a: Activity) {
+        val res = a.resources
+        val want = android.content.res.Resources.getSystem().configuration.fontScale * Prefs.textScale(a)
+        if (res.configuration.fontScale == want) return
+        val cfg = android.content.res.Configuration(res.configuration).apply { fontScale = want }
+        res.updateConfiguration(cfg, res.displayMetrics)
     }
 }
 

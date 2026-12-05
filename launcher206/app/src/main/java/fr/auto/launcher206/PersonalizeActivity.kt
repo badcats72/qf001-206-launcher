@@ -63,11 +63,14 @@ class PersonalizeActivity : Activity() {
             tr("Jour", "Day") to "day",
             tr("Nuit", "Night") to "night",
         ), Prefs.displayMode(this)) { Prefs.setDisplayMode(this, it) })
-        page.addView(TextView(this).apply {
-            text = tr("Auto : fond blanc le jour, fond noir quand les phares sont allumés.",
-                "Auto: white background by day, black background when the headlights are on.")
-            textSize = 12f; setTextColor(themed(R.color.text_dim)); setPadding(0, dp(6), 0, 0)
-        })
+
+        // ---- Taille du texte (launcher et barre du haut) ----
+        page.addView(section(tr("TAILLE DU TEXTE", "TEXT SIZE")))
+        page.addView(choiceRow(listOf(
+            tr("Petit", "Small") to "small",
+            tr("Normal", "Normal") to "normal",
+            tr("Grand", "Large") to "large",
+        ), Prefs.textSize(this)) { Prefs.setTextSize(this, it); recreate() })
 
         // ---- Couleur ----
         page.addView(section(tr("COULEUR", "COLOUR")))

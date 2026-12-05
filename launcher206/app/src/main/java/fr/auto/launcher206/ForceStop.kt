@@ -119,7 +119,7 @@ class ForceStopService : AccessibilityService() {
         when (key) {
             "custom_bar" -> handler.post { applyBar() }
             // Couleur ou heure changées (menu Personnaliser) : on redessine la barre
-            "accent_color", "show_clock", "lang", "display_mode" -> handler.post { Lang.init(this); barDay = Palette.isDay(this); bar?.hide(); bar = null; applyBar() }
+            "accent_color", "show_clock", "lang", "display_mode", "text_size" -> handler.post { Lang.init(this); barDay = Palette.isDay(this); bar?.hide(); bar = null; applyBar() }
         }
     }
 
