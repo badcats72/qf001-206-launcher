@@ -32,6 +32,9 @@
         <item name="c_panel">@color/panel</item>
         <item name="c_panel_light">@color/panel_light</item>
         <item name="c_on_accent">@color/on_accent</item>
+        <!-- Pas d'écran de démarrage (toujours noir, il ne connaît pas le mode jour) : l'écran
+             précédent reste affiché jusqu'à ce que le nouveau soit prêt, puis fondu (UiFx) -->
+        <item name="android:windowDisablePreview">true</item>
         <item name="android:windowBackground">?attr/c_bg</item>
         <item name="android:statusBarColor">?attr/c_bg</item>
         <item name="android:navigationBarColor">?attr/c_bg</item>
