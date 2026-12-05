@@ -12,11 +12,11 @@ Made for **Peugeot 206**, but the launcher works in any car fitted with this kin
 > Setting it up takes many technical steps, so it is **mainly designed to be installed by an AI assistant such as Claude** (for example Claude Code on a Windows PC). **Just send it the link to this page** and ask it to install the launcher on your head unit: the step-by-step instructions for the AI are in [`CLAUDE.md`](CLAUDE.md) and [`docs/AI-SETUP.md`](docs/AI-SETUP.md). You will only have to turn on wireless ADB on the unit's screen ([how-to](docs/ADB-WIFI.md)), and it will guide you through that too.
 
 | Before: the unit's stock launcher | After: 206 Launcher |
-|---|---|
+|:---:|:---:|
 | <a href="images/before-stock-launcher.png"><img src="images/before-stock-launcher.png" width="420" alt="Stock launcher"></a> | <a href="images/after-206-launcher.png"><img src="images/after-206-launcher.png" width="420" alt="206 Launcher"></a> |
 
 | Fuel log | Maintenance |
-|---|---|
+|:---:|:---:|
 | <a href="images/fuel-log.png"><img src="images/fuel-log.png" width="420" alt="Fuel log"></a> | <a href="images/maintenance.png"><img src="images/maintenance.png" width="420" alt="Maintenance"></a> |
 | **Day mode: home screen** | **Day mode: theme and text size** |
 | <a href="images/home-day.png"><img src="images/home-day.png" width="420" alt="Home screen in day mode"></a> | <a href="images/customise-day.png"><img src="images/customise-day.png" width="420" alt="Customise menu in day mode: theme and text size"></a> |
