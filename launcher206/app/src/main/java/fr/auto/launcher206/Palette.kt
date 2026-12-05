@@ -53,11 +53,11 @@ object Palette {
         R.color.bg to 0xFFFFFFFF.toInt(),
         R.color.panel to 0xFFF4F4F4.toInt(),
         R.color.panel_light to 0xFFFFFFFF.toInt(),
-        R.color.lcd to 0xFFFFF1EC.toInt(),
         R.color.stroke to 0xFFDDDDDD.toInt(),
         R.color.text to 0xFF1A1A1A.toInt(),
         R.color.text_dim to 0xFF6B6B6B.toInt(),
         R.color.accent_dim to 0xFFD2D2D2.toInt(),
+        R.color.on_accent to 0xFFFFFFFF.toInt(),   // texte sur fond d'accent (accent foncé le jour)
     )
 
     /**
@@ -97,7 +97,7 @@ object Palette {
      * Mode jour : accent plus foncé pour ressortir sur le blanc (mêmes formules que les styles
      * DayAccent.* de generer_couleurs.ps1). Teintes claires foncées davantage, blanc → gris foncé.
      */
-    private val DAY_ACCENT = setOf(R.color.accent, R.color.accent_soft, R.color.ghost, R.color.accent_dark)
+    private val DAY_ACCENT = setOf(R.color.accent, R.color.accent_soft, R.color.ghost, R.color.accent_dark, R.color.lcd)
 
     private fun dayAccent(id: Int, key: String): Int {
         val white = key == "white"
@@ -106,6 +106,7 @@ object Palette {
         val s = when { white -> 0f; pure != null -> 1f; else -> 0.88f }
         var v = when { white -> 0.22f; hue in 35f..200f -> 0.62f; else -> 0.80f }
         if (id == R.color.accent_dark) v *= 0.75f
+        if (id == R.color.lcd) return Color.HSVToColor(floatArrayOf(hue, s * 0.085f, if (white) 0.965f else 1f))   // cases LCD : à peine teintées
         val a = when (id) { R.color.accent_soft -> 0x66; R.color.ghost -> 0x10; else -> 0xFF }
         return (a shl 24) or (Color.HSVToColor(floatArrayOf(hue, s, v)) and 0xFFFFFF)
     }

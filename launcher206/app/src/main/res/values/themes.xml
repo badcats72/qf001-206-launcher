@@ -16,6 +16,7 @@
     <color name="ghost">#10FF4A1E</color>
     <color name="danger">#FFFF2A1A</color>
     <color name="warning">#FFFFC22E</color>
+    <color name="on_accent">#FF000000</color>
 
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="c_bg">@color/bg</item>
@@ -30,6 +31,7 @@
         <item name="c_text_dim">@color/text_dim</item>
         <item name="c_panel">@color/panel</item>
         <item name="c_panel_light">@color/panel_light</item>
+        <item name="c_on_accent">@color/on_accent</item>
         <item name="android:windowBackground">?attr/c_bg</item>
         <item name="android:statusBarColor">?attr/c_bg</item>
         <item name="android:navigationBarColor">?attr/c_bg</item>
@@ -70,6 +72,7 @@
         <item name="c_text">#FF1A1A1A</item>
         <item name="c_text_dim">#FF6B6B6B</item>
         <item name="c_accent_dim">#FFD2D2D2</item>
+        <item name="c_on_accent">#FFFFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

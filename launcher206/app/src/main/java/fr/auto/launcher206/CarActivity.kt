@@ -158,10 +158,11 @@ class CarActivity : Activity() {
             text = tr("PLEIN EFFECTUÉ", "FILL-UP DONE")
             typeface = Fonts.label(this@CarActivity); setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18f); letterSpacing = 0.06f   // taille fixe
             gravity = Gravity.CENTER
-            setTextColor(Color.BLACK)
+            setTextColor(col(R.color.on_accent))
             background = getDrawable(R.drawable.bg_accent)
             setPadding(dp(22), 0, dp(26), 0)
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fuel, 0, 0, 0)
+            compoundDrawableTintList = themedList(R.color.on_accent)
             compoundDrawablePadding = dp(10)
             setOnClickListener { openForm(null) }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54)))
@@ -429,7 +430,7 @@ class CarActivity : Activity() {
         actions.addView(TextView(this).apply {
             text = tr("ENREGISTRER", "SAVE"); textSize = 16f; gravity = Gravity.CENTER
             typeface = Fonts.label(this@CarActivity); letterSpacing = 0.06f
-            setTextColor(Color.BLACK)
+            setTextColor(col(R.color.on_accent))
             background = getDrawable(R.drawable.bg_accent)
             layoutParams = LinearLayout.LayoutParams(0, dp(60), 1.4f)
             setOnClickListener { saveEntry() }

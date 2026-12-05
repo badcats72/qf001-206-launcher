@@ -310,7 +310,7 @@ class PersonalizeActivity : Activity() {
         text = label
         textSize = 15f
         gravity = Gravity.CENTER
-        setTextColor(if (selected) Color.BLACK else themed(R.color.text))
+        setTextColor(themed(if (selected) R.color.on_accent else R.color.text))
         background = getDrawable(if (selected) R.drawable.bg_accent else R.drawable.bg_button)
         setPadding(dp(18), 0, dp(18), 0)
         setOnClickListener { onClick() }

@@ -18,7 +18,7 @@ import android.view.animation.ScaleAnimation
 
 /**
  * Petits effets de confort :
- *  - apparition rapide de chaque écran (fondu + léger zoom, 170 ms). L'autoradio a ses animations
+ *  - apparition rapide de chaque écran (fondu + léger zoom, 110 ms). L'autoradio a ses animations
  *    système quasi coupées (échelle 0,1), donc on anime le contenu nous-mêmes ;
  *  - son discret à chaque appui sur un bouton (option « Sons des touches » du menu Personnaliser).
  */
@@ -34,6 +34,8 @@ object UiFx {
             override fun onActivityCreated(a: Activity, b: Bundle?) {
                 if (a is WazeShortcutActivity) return
                 a.window.callback = TouchTick(a, a.window.callback)
+                // Fond de fenêtre = fond du thème (blanc le jour) : le fondu ne passe pas par le noir
+                a.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(a.themed(R.color.bg)))
             }
             override fun onActivityStarted(a: Activity) {
                 if (a is WazeShortcutActivity) return
@@ -48,10 +50,10 @@ object UiFx {
     }
 
     private fun enter() = AnimationSet(true).apply {
-        addAnimation(AlphaAnimation(0f, 1f))
-        addAnimation(ScaleAnimation(0.97f, 1f, 0.97f, 1f,
+        addAnimation(AlphaAnimation(0.3f, 1f))   // part de 30 % : doux sans « écran vide »
+        addAnimation(ScaleAnimation(0.985f, 1f, 0.985f, 1f,
             ScaleAnimation.RELATIVE_TO_SELF, 0.5f, ScaleAnimation.RELATIVE_TO_SELF, 0.5f))
-        duration = 170
+        duration = 110
         interpolator = DecelerateInterpolator()
     }
 

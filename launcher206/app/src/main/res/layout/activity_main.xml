@@ -90,7 +90,7 @@
                 android:includeFontPadding="false"
                 android:lineSpacingMultiplier="0.95"
                 android:text="FERMER\nWAZE ?"
-                android:textColor="#FF000000"
+                android:textColor="?attr/c_on_accent"
                 android:textSize="11sp"
                 android:visibility="gone" />
         </FrameLayout>

@@ -62,6 +62,7 @@ function Write-DayStyle([string]$name, [double]$hue, [double]$satFactor) {
     "        <item name=`"c_accent_soft`">#66$(Convert-Hsv $hue $s $v)</item>"
     "        <item name=`"c_ghost`">#10$(Convert-Hsv $hue $s $v)</item>"
     "        <item name=`"c_accent_dark`">#FF$(Convert-Hsv $hue $s ($v * 0.75))</item>"
+    "        <item name=`"c_lcd`">#FF$(Convert-Hsv $hue ($s * 0.085) $(if ($satFactor -eq 0) { 0.965 } else { 1.0 }))</item>"
     "    </style>"
 }
 $out += Write-DayStyle "DayAccent.Orange" 11.73 1
