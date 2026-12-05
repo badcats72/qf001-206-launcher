@@ -508,4 +508,244 @@
         <item name="c_panel">#FF09060B</item>
         <item name="c_panel_light">#FF140F17</item>
     </style>
+    <style name="DayAccent.Orange" parent="">
+        <item name="c_accent">#FFCC3C18</item>
+        <item name="c_accent_soft">#66CC3C18</item>
+        <item name="c_ghost">#10CC3C18</item>
+        <item name="c_accent_dark">#FF992D12</item>
+    </style>
+    <style name="DayAccent.H00" parent="">
+        <item name="c_accent">#FFCC1818</item>
+        <item name="c_accent_soft">#66CC1818</item>
+        <item name="c_ghost">#10CC1818</item>
+        <item name="c_accent_dark">#FF991212</item>
+    </style>
+    <style name="DayAccent.H01" parent="">
+        <item name="c_accent">#FFCC3618</item>
+        <item name="c_accent_soft">#66CC3618</item>
+        <item name="c_ghost">#10CC3618</item>
+        <item name="c_accent_dark">#FF992912</item>
+    </style>
+    <style name="DayAccent.H02" parent="">
+        <item name="c_accent">#FFCC5418</item>
+        <item name="c_accent_soft">#66CC5418</item>
+        <item name="c_ghost">#10CC5418</item>
+        <item name="c_accent_dark">#FF993F12</item>
+    </style>
+    <style name="DayAccent.H03" parent="">
+        <item name="c_accent">#FFCC7218</item>
+        <item name="c_accent_soft">#66CC7218</item>
+        <item name="c_ghost">#10CC7218</item>
+        <item name="c_accent_dark">#FF995612</item>
+    </style>
+    <style name="DayAccent.H04" parent="">
+        <item name="c_accent">#FF9E7013</item>
+        <item name="c_accent_soft">#669E7013</item>
+        <item name="c_ghost">#109E7013</item>
+        <item name="c_accent_dark">#FF77540E</item>
+    </style>
+    <style name="DayAccent.H05" parent="">
+        <item name="c_accent">#FF9E8713</item>
+        <item name="c_accent_soft">#669E8713</item>
+        <item name="c_ghost">#109E8713</item>
+        <item name="c_accent_dark">#FF77650E</item>
+    </style>
+    <style name="DayAccent.H06" parent="">
+        <item name="c_accent">#FF9E9E13</item>
+        <item name="c_accent_soft">#669E9E13</item>
+        <item name="c_ghost">#109E9E13</item>
+        <item name="c_accent_dark">#FF77770E</item>
+    </style>
+    <style name="DayAccent.H07" parent="">
+        <item name="c_accent">#FF879E13</item>
+        <item name="c_accent_soft">#66879E13</item>
+        <item name="c_ghost">#10879E13</item>
+        <item name="c_accent_dark">#FF65770E</item>
+    </style>
+    <style name="DayAccent.H08" parent="">
+        <item name="c_accent">#FF709E13</item>
+        <item name="c_accent_soft">#66709E13</item>
+        <item name="c_ghost">#10709E13</item>
+        <item name="c_accent_dark">#FF54770E</item>
+    </style>
+    <style name="DayAccent.H09" parent="">
+        <item name="c_accent">#FF599E13</item>
+        <item name="c_accent_soft">#66599E13</item>
+        <item name="c_ghost">#10599E13</item>
+        <item name="c_accent_dark">#FF42770E</item>
+    </style>
+    <style name="DayAccent.H10" parent="">
+        <item name="c_accent">#FF419E13</item>
+        <item name="c_accent_soft">#66419E13</item>
+        <item name="c_ghost">#10419E13</item>
+        <item name="c_accent_dark">#FF31770E</item>
+    </style>
+    <style name="DayAccent.H11" parent="">
+        <item name="c_accent">#FF2A9E13</item>
+        <item name="c_accent_soft">#662A9E13</item>
+        <item name="c_ghost">#102A9E13</item>
+        <item name="c_accent_dark">#FF20770E</item>
+    </style>
+    <style name="DayAccent.H12" parent="">
+        <item name="c_accent">#FF139E13</item>
+        <item name="c_accent_soft">#66139E13</item>
+        <item name="c_ghost">#10139E13</item>
+        <item name="c_accent_dark">#FF0E770E</item>
+    </style>
+    <style name="DayAccent.H13" parent="">
+        <item name="c_accent">#FF139E2A</item>
+        <item name="c_accent_soft">#66139E2A</item>
+        <item name="c_ghost">#10139E2A</item>
+        <item name="c_accent_dark">#FF0E7720</item>
+    </style>
+    <style name="DayAccent.H14" parent="">
+        <item name="c_accent">#FF139E41</item>
+        <item name="c_accent_soft">#66139E41</item>
+        <item name="c_ghost">#10139E41</item>
+        <item name="c_accent_dark">#FF0E7731</item>
+    </style>
+    <style name="DayAccent.H15" parent="">
+        <item name="c_accent">#FF139E59</item>
+        <item name="c_accent_soft">#66139E59</item>
+        <item name="c_ghost">#10139E59</item>
+        <item name="c_accent_dark">#FF0E7742</item>
+    </style>
+    <style name="DayAccent.H16" parent="">
+        <item name="c_accent">#FF139E70</item>
+        <item name="c_accent_soft">#66139E70</item>
+        <item name="c_ghost">#10139E70</item>
+        <item name="c_accent_dark">#FF0E7754</item>
+    </style>
+    <style name="DayAccent.H17" parent="">
+        <item name="c_accent">#FF139E87</item>
+        <item name="c_accent_soft">#66139E87</item>
+        <item name="c_ghost">#10139E87</item>
+        <item name="c_accent_dark">#FF0E7765</item>
+    </style>
+    <style name="DayAccent.H18" parent="">
+        <item name="c_accent">#FF139E9E</item>
+        <item name="c_accent_soft">#66139E9E</item>
+        <item name="c_ghost">#10139E9E</item>
+        <item name="c_accent_dark">#FF0E7777</item>
+    </style>
+    <style name="DayAccent.H19" parent="">
+        <item name="c_accent">#FF13879E</item>
+        <item name="c_accent_soft">#6613879E</item>
+        <item name="c_ghost">#1013879E</item>
+        <item name="c_accent_dark">#FF0E6577</item>
+    </style>
+    <style name="DayAccent.H20" parent="">
+        <item name="c_accent">#FF13709E</item>
+        <item name="c_accent_soft">#6613709E</item>
+        <item name="c_ghost">#1013709E</item>
+        <item name="c_accent_dark">#FF0E5477</item>
+    </style>
+    <style name="DayAccent.H21" parent="">
+        <item name="c_accent">#FF1872CC</item>
+        <item name="c_accent_soft">#661872CC</item>
+        <item name="c_ghost">#101872CC</item>
+        <item name="c_accent_dark">#FF125699</item>
+    </style>
+    <style name="DayAccent.H22" parent="">
+        <item name="c_accent">#FF1854CC</item>
+        <item name="c_accent_soft">#661854CC</item>
+        <item name="c_ghost">#101854CC</item>
+        <item name="c_accent_dark">#FF123F99</item>
+    </style>
+    <style name="DayAccent.H23" parent="">
+        <item name="c_accent">#FF1836CC</item>
+        <item name="c_accent_soft">#661836CC</item>
+        <item name="c_ghost">#101836CC</item>
+        <item name="c_accent_dark">#FF122999</item>
+    </style>
+    <style name="DayAccent.H24" parent="">
+        <item name="c_accent">#FF1818CC</item>
+        <item name="c_accent_soft">#661818CC</item>
+        <item name="c_ghost">#101818CC</item>
+        <item name="c_accent_dark">#FF121299</item>
+    </style>
+    <style name="DayAccent.H25" parent="">
+        <item name="c_accent">#FF3618CC</item>
+        <item name="c_accent_soft">#663618CC</item>
+        <item name="c_ghost">#103618CC</item>
+        <item name="c_accent_dark">#FF291299</item>
+    </style>
+    <style name="DayAccent.H26" parent="">
+        <item name="c_accent">#FF5418CC</item>
+        <item name="c_accent_soft">#665418CC</item>
+        <item name="c_ghost">#105418CC</item>
+        <item name="c_accent_dark">#FF3F1299</item>
+    </style>
+    <style name="DayAccent.H27" parent="">
+        <item name="c_accent">#FF7218CC</item>
+        <item name="c_accent_soft">#667218CC</item>
+        <item name="c_ghost">#107218CC</item>
+        <item name="c_accent_dark">#FF561299</item>
+    </style>
+    <style name="DayAccent.H28" parent="">
+        <item name="c_accent">#FF9018CC</item>
+        <item name="c_accent_soft">#669018CC</item>
+        <item name="c_ghost">#109018CC</item>
+        <item name="c_accent_dark">#FF6C1299</item>
+    </style>
+    <style name="DayAccent.H29" parent="">
+        <item name="c_accent">#FFAE18CC</item>
+        <item name="c_accent_soft">#66AE18CC</item>
+        <item name="c_ghost">#10AE18CC</item>
+        <item name="c_accent_dark">#FF831299</item>
+    </style>
+    <style name="DayAccent.H30" parent="">
+        <item name="c_accent">#FFCC18CC</item>
+        <item name="c_accent_soft">#66CC18CC</item>
+        <item name="c_ghost">#10CC18CC</item>
+        <item name="c_accent_dark">#FF991299</item>
+    </style>
+    <style name="DayAccent.H31" parent="">
+        <item name="c_accent">#FFCC18AE</item>
+        <item name="c_accent_soft">#66CC18AE</item>
+        <item name="c_ghost">#10CC18AE</item>
+        <item name="c_accent_dark">#FF991283</item>
+    </style>
+    <style name="DayAccent.H32" parent="">
+        <item name="c_accent">#FFCC1890</item>
+        <item name="c_accent_soft">#66CC1890</item>
+        <item name="c_ghost">#10CC1890</item>
+        <item name="c_accent_dark">#FF99126C</item>
+    </style>
+    <style name="DayAccent.H33" parent="">
+        <item name="c_accent">#FFCC1872</item>
+        <item name="c_accent_soft">#66CC1872</item>
+        <item name="c_ghost">#10CC1872</item>
+        <item name="c_accent_dark">#FF991256</item>
+    </style>
+    <style name="DayAccent.H34" parent="">
+        <item name="c_accent">#FFCC1854</item>
+        <item name="c_accent_soft">#66CC1854</item>
+        <item name="c_ghost">#10CC1854</item>
+        <item name="c_accent_dark">#FF99123F</item>
+    </style>
+    <style name="DayAccent.H35" parent="">
+        <item name="c_accent">#FFCC1836</item>
+        <item name="c_accent_soft">#66CC1836</item>
+        <item name="c_ghost">#10CC1836</item>
+        <item name="c_accent_dark">#FF991229</item>
+    </style>
+    <style name="DayAccent.White" parent="">
+        <item name="c_accent">#FF383838</item>
+        <item name="c_accent_soft">#66383838</item>
+        <item name="c_ghost">#10383838</item>
+        <item name="c_accent_dark">#FF2A2A2A</item>
+    </style>
+    <style name="DayAccent.Red" parent="">
+        <item name="c_accent">#FFCC0000</item>
+        <item name="c_accent_soft">#66CC0000</item>
+        <item name="c_ghost">#10CC0000</item>
+        <item name="c_accent_dark">#FF990000</item>
+    </style>
+    <style name="DayAccent.Violet" parent="">
+        <item name="c_accent">#FF8800CC</item>
+        <item name="c_accent_soft">#668800CC</item>
+        <item name="c_ghost">#108800CC</item>
+        <item name="c_accent_dark">#FF660099</item>
+    </style>
 </resources>

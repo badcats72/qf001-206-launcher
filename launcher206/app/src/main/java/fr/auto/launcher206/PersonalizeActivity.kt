@@ -72,6 +72,13 @@ class PersonalizeActivity : Activity() {
             tr("Grand", "Large") to "large",
         ), Prefs.textSize(this)) { Prefs.setTextSize(this, it); recreate() })
 
+        // ---- Sons des touches ----
+        page.addView(section(tr("SONS DES TOUCHES", "TOUCH SOUNDS")))
+        page.addView(choiceRow(listOf(
+            tr("Désactivés", "Off") to "off",
+            tr("Activés", "On") to "on",
+        ), if (Prefs.touchSounds(this)) "on" else "off") { Prefs.setTouchSounds(this, it == "on"); Sounds.tick(this) })
+
         // ---- Couleur ----
         page.addView(section(tr("COULEUR", "COLOUR")))
         val swatches = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }

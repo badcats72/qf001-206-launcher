@@ -111,7 +111,7 @@ internal val PL: Map<String, String> = mapOf(
     "Delete \"{}\"?" to "Usunąć „{}”?",
     "Odometer reading" to "Przebieg",
     "Current mileage" to "Aktualny przebieg",
-    "Enter the total odometer reading. It then moves on by itself with the km of your fill-ups." to "Wpisz całkowity przebieg. Potem rośnie sam o km z twoich tankowań.",
+    "Enter the total odometer reading. It then moves on by itself using the GPS and the km of your fill-ups. It is an estimate: correct it whenever you like." to "Wpisz całkowity przebieg. Potem rośnie sam dzięki GPS i km z twoich tankowań. To szacunek: popraw go, kiedy chcesz.",
     "Odometer: {}" to "Przebieg: {}",
     "206 Orange" to "Pomarańcz 206",
     "Red" to "Czerwony",
@@ -157,4 +157,7 @@ internal val PL: Map<String, String> = mapOf(
     "Small" to "Mały",
     "Normal" to "Normalny",
     "Large" to "Duży",
+    "TOUCH SOUNDS" to "DŹWIĘKI DOTYKU",
+    "Off" to "Wyłączone",
+    "On" to "Włączone",
 )

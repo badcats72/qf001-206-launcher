@@ -115,18 +115,37 @@ object MaintStore {
         return s.getFloat("odo_km", 0f).toDouble() to s.getLong("odo_t", 0L)
     }
 
+    /** Nouveau relevé du compteur : le GPS repart de ce chiffre (pas de zéro). */
     fun setOdoRef(ctx: Context, km: Double, time: Long = System.currentTimeMillis()) {
-        sp(ctx).edit().putFloat("odo_km", km.toFloat()).putLong("odo_t", time).apply()
+        sp(ctx).edit().putFloat("odo_km", km.toFloat()).putLong("odo_t", time)
+            .putFloat("odo_gps", GpsOdo.totalKm(ctx).toFloat()).apply()
+    }
+
+    /** Relevé saisi avant l'arrivée du compteur GPS : le GPS compte à partir de maintenant. */
+    fun linkGps(ctx: Context) {
+        val s = sp(ctx)
+        if (s.contains("odo_km") && !s.contains("odo_gps")) s.edit().putFloat("odo_gps", GpsOdo.totalKm(ctx).toFloat()).apply()
+    }
+
+    /** Km mesurés par le GPS depuis le dernier relevé du compteur (null : relevé fait avant le GPS). */
+    fun gpsSinceRef(ctx: Context): Double? {
+        val s = sp(ctx)
+        if (!s.contains("odo_gps")) return null
+        return (GpsOdo.totalKm(ctx) - s.getFloat("odo_gps", 0f)).coerceAtLeast(0.0)
     }
 
     /**
-     * Kilométrage actuel estimé : dernier relevé du compteur + km saisis dans les pleins
-     * depuis ce relevé (le compteur partiel de chaque plein).
+     * Kilométrage actuel estimé : dernier relevé du compteur + le plus grand de
+     * « km mesurés au GPS depuis » et « km saisis dans les pleins depuis » (compteur partiel).
+     * Le GPS fait avancer le compteur au fil des trajets ; les pleins rattrapent ce qu'il a raté.
      */
-    fun estimateOdometer(ref: Pair<Double, Long>?, fuel: List<FuelEntry>): Double? {
+    fun estimateOdometer(ref: Pair<Double, Long>?, fuel: List<FuelEntry>, gpsKm: Double? = null): Double? {
         ref ?: return null
-        return ref.first + fuel.filter { it.time > ref.second }.sumOf { it.km ?: 0.0 }
+        val fuelKm = fuel.filter { it.time > ref.second }.sumOf { it.km ?: 0.0 }
+        return ref.first + maxOf(fuelKm, gpsKm ?: 0.0)
     }
+
+    fun currentKm(ctx: Context): Double? = estimateOdometer(odoRef(ctx), FuelStore.load(ctx), gpsSinceRef(ctx))
 
     // ---------------------------------------------------------------- échéances
 
@@ -149,7 +168,7 @@ object MaintStore {
 
     /** Pire état parmi tous les postes (pour l'alerte sur l'accueil). */
     fun worst(ctx: Context): MaintState {
-        val km = estimateOdometer(odoRef(ctx), FuelStore.load(ctx))
+        val km = currentKm(ctx)
         return load(ctx).map { status(it, km).state }
             .maxByOrNull { listOf(MaintState.UNKNOWN, MaintState.OK, MaintState.SOON, MaintState.OVERDUE).indexOf(it) }
             ?: MaintState.UNKNOWN

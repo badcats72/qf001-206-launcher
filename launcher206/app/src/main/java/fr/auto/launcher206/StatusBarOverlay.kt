@@ -190,7 +190,7 @@ class StatusBarOverlay(private val service: AccessibilityService) {
         contentDescription = desc
         setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
         background = ctx.getDrawable(android.R.drawable.list_selector_background)
-        setOnClickListener { service.performGlobalAction(action) }
+        setOnClickListener { Sounds.tick(ctx); service.performGlobalAction(action) }
         layoutParams = LinearLayout.LayoutParams(dp(56f), ViewGroup.LayoutParams.MATCH_PARENT)
     }
 

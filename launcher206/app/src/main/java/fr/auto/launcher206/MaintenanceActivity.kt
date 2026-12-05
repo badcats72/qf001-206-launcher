@@ -121,7 +121,7 @@ class MaintenanceActivity : Activity() {
     }
 
     private fun refresh() {
-        currentKm = MaintStore.estimateOdometer(MaintStore.odoRef(this), FuelStore.load(this))
+        currentKm = MaintStore.currentKm(this)
         odoText.text = currentKm?.let { String.format(Locale.US, "%.0f", it) } ?: "------"
         adapter.notifyDataSetChanged()
     }
@@ -334,7 +334,7 @@ class MaintenanceActivity : Activity() {
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), dp(4)); addView(f) }
         AlertDialog.Builder(this)
             .setTitle(tr("Kilométrage actuel", "Current mileage"))
-            .setMessage(tr("Entre le kilométrage total du compteur. Ensuite, il avance tout seul avec les km de tes pleins.", "Enter the total odometer reading. It then moves on by itself with the km of your fill-ups."))
+            .setMessage(tr("Entre le kilométrage total du compteur. Ensuite, il avance tout seul grâce au GPS et aux km de tes pleins. C'est une estimation : corrige-le quand tu veux.", "Enter the total odometer reading. It then moves on by itself using the GPS and the km of your fill-ups. It is an estimate: correct it whenever you like."))
             .setView(box)
             .setPositiveButton(tr("Enregistrer", "Save")) { _, _ ->
                 f.text.toString().trim().toDoubleOrNull()?.let {

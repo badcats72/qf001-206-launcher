@@ -76,7 +76,10 @@ object Palette {
 
     /** Couleur d'un rôle pour un réglage donné (« 206 », « white », « h12 »). */
     fun color(ctx: Context, id: Int, key: String = Prefs.color(ctx)): Int {
-        if (isDay(ctx)) DAY[id]?.let { return it }
+        if (isDay(ctx)) {
+            DAY[id]?.let { return it }
+            if (id in DAY_ACCENT) return dayAccent(id, key)
+        }
         val role = ROLES[id]
         if (role == null || key == "206") return ctx.getColor(id)
         val (s, v, a) = role
@@ -88,6 +91,32 @@ object Palette {
         val ss = when { white -> 0f; red -> minOf(1f, s / 0.88f); else -> s }   // même formule que generer_couleurs.ps1
         val rgb = Color.HSVToColor(floatArrayOf(hue, ss, vv))
         return (a shl 24) or (rgb and 0xFFFFFF)
+    }
+
+    /**
+     * Mode jour : accent plus foncé pour ressortir sur le blanc (mêmes formules que les styles
+     * DayAccent.* de generer_couleurs.ps1). Teintes claires foncées davantage, blanc → gris foncé.
+     */
+    private val DAY_ACCENT = setOf(R.color.accent, R.color.accent_soft, R.color.ghost, R.color.accent_dark)
+
+    private fun dayAccent(id: Int, key: String): Int {
+        val white = key == "white"
+        val pure = PURE[key]
+        val hue = when { key == "206" -> 11.73f; white -> 0f; pure != null -> pure; else -> (key.removePrefix("h").toIntOrNull() ?: 1) * 10f }
+        val s = when { white -> 0f; pure != null -> 1f; else -> 0.88f }
+        var v = when { white -> 0.22f; hue in 35f..200f -> 0.62f; else -> 0.80f }
+        if (id == R.color.accent_dark) v *= 0.75f
+        val a = when (id) { R.color.accent_soft -> 0x66; R.color.ghost -> 0x10; else -> 0xFF }
+        return (a shl 24) or (Color.HSVToColor(floatArrayOf(hue, s, v)) and 0xFFFFFF)
+    }
+
+    private fun dayAccentStyle(ctx: Context, key: String): Int = when (key) {
+        "206" -> R.style.DayAccent_Orange
+        "white" -> R.style.DayAccent_White
+        "red", "rgb" -> R.style.DayAccent_Red
+        "violet" -> R.style.DayAccent_Violet
+        else -> ctx.resources.getIdentifier("DayAccent.H%02d".format(key.removePrefix("h").toIntOrNull() ?: 1),
+            "style", ctx.packageName).takeIf { it != 0 } ?: R.style.DayAccent_Orange
     }
 
     /** Version mise en cache du réglage actuel. */
@@ -112,10 +141,13 @@ object Palette {
 
     /** À appeler au début de onCreate, avant setContentView (couleur, langue, taille du texte). */
     fun applyTheme(a: Activity) {
-        Lang.init(a); RgbUi.install(a.application)
+        Lang.init(a); RgbUi.install(a.application); UiFx.install(a.application)
         applyTextScale(a)
         a.setTheme(themeRes(a))
-        if (isDay(a)) a.theme.applyStyle(R.style.DayOverlay, true)   // mode jour par-dessus la couleur choisie
+        if (isDay(a)) {   // mode jour par-dessus la couleur choisie : fond blanc + accent plus foncé
+            a.theme.applyStyle(R.style.DayOverlay, true)
+            a.theme.applyStyle(dayAccentStyle(a, Prefs.color(a)), true)
+        }
     }
 
     /** Taille du texte : agit sur tous les textes en « sp » de l'écran (pas sur les marges ni les icônes). */

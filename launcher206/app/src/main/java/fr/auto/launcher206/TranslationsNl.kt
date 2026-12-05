@@ -111,7 +111,7 @@ internal val NL: Map<String, String> = mapOf(
     "Delete \"{}\"?" to "„{}” verwijderen?",
     "Odometer reading" to "Kilometerstand",
     "Current mileage" to "Huidige kilometerstand",
-    "Enter the total odometer reading. It then moves on by itself with the km of your fill-ups." to "Vul de totale kilometerstand in. Daarna loopt hij vanzelf op met de km van je tankbeurten.",
+    "Enter the total odometer reading. It then moves on by itself using the GPS and the km of your fill-ups. It is an estimate: correct it whenever you like." to "Vul de totale kilometerstand in. Daarna loopt hij vanzelf op via de gps en de km van je tankbeurten. Het is een schatting: corrigeer hem wanneer je wilt.",
     "Odometer: {}" to "Kilometerstand: {}",
     "206 Orange" to "206-oranje",
     "Red" to "Rood",
@@ -157,4 +157,7 @@ internal val NL: Map<String, String> = mapOf(
     "Small" to "Klein",
     "Normal" to "Normaal",
     "Large" to "Groot",
+    "TOUCH SOUNDS" to "AANRAAKGELUIDEN",
+    "Off" to "Uit",
+    "On" to "Aan",
 )

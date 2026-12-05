@@ -46,6 +46,29 @@ $out += Write-Style "Accent.White" 0 0
 $out += Write-Style "Accent.Red" 0 (1 / 0.88)
 # Violet pur (préréglage « Violet ») : même raison, le violet habituel paraît mauve.
 $out += Write-Style "Accent.Violet" 280 (1 / 0.88)
+
+# Mode jour : accent plus foncé pour bien ressortir sur le fond blanc (posé par-dessus DayOverlay).
+# Teintes claires (jaune, vert, cyan) foncées davantage ; blanc → gris très foncé.
+function Get-DayV([double]$hue, [double]$satFactor) {
+    if ($satFactor -eq 0) { return 0.22 }
+    if ($hue -ge 35 -and $hue -le 200) { return 0.62 }
+    return 0.80
+}
+function Write-DayStyle([string]$name, [double]$hue, [double]$satFactor) {
+    $v = Get-DayV $hue $satFactor
+    $s = [math]::Min(1.0, 0.88 * $satFactor)
+    "    <style name=`"$name`" parent=`"`">"
+    "        <item name=`"c_accent`">#FF$(Convert-Hsv $hue $s $v)</item>"
+    "        <item name=`"c_accent_soft`">#66$(Convert-Hsv $hue $s $v)</item>"
+    "        <item name=`"c_ghost`">#10$(Convert-Hsv $hue $s $v)</item>"
+    "        <item name=`"c_accent_dark`">#FF$(Convert-Hsv $hue $s ($v * 0.75))</item>"
+    "    </style>"
+}
+$out += Write-DayStyle "DayAccent.Orange" 11.73 1
+for ($i = 0; $i -lt 36; $i++) { $out += Write-DayStyle ("DayAccent.H{0:D2}" -f $i) ($i * 10) 1 }
+$out += Write-DayStyle "DayAccent.White" 0 0
+$out += Write-DayStyle "DayAccent.Red" 0 (1 / 0.88)
+$out += Write-DayStyle "DayAccent.Violet" 280 (1 / 0.88)
 $out += '</resources>'
 $file = Join-Path $PSScriptRoot "..\app\src\main\res\values\accent_themes.xml"
 [IO.File]::WriteAllText($file, ($out -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))

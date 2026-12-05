@@ -172,6 +172,7 @@ class ForceStopService : AccessibilityService() {
         handler.removeCallbacks(wakeWatch)
         handler.postDelayed(wakeWatch, 2000)
         KeyActions.start(this)   // boutons physiques BAND / MODE / APPEL
+        GpsOdo.start(this)       // km parcourus mesurés au GPS (compteur de l'entretien, pleins)
         // LED en arc-en-ciel : l'animation vit dans ce processus, on la relance s'il a redémarré
         handler.postDelayed({ if (Prefs.ledMode(this) == "rainbow") LedColor.apply(this) }, 3000)
         // Démarrage de l'autoradio : même traitement qu'un réveil
@@ -180,6 +181,7 @@ class ForceStopService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean { instance = null; bar?.hide(); return super.onUnbind(intent) }
     override fun onDestroy() {
         instance = null
+        GpsOdo.flush(this)
         bar?.hide()
         Prefs.prefs(this).unregisterOnSharedPreferenceChangeListener(prefListener)
         super.onDestroy()

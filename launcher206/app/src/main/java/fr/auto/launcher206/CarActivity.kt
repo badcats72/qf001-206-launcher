@@ -56,6 +56,8 @@ class CarActivity : Activity() {
     private var active = 0
     private var full = true
     private var editingTime: Long? = null
+    /** Distance proposée par le GPS : la première touche tapée la remplace. */
+    private var suggested = false
     private lateinit var formTitle: TextView
     private lateinit var fullToggle: TextView
     private lateinit var formError: TextView
@@ -140,7 +142,7 @@ class CarActivity : Activity() {
         val rightBtns = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         maintButton = TextView(this).apply {
             text = tr("ENTRETIEN", "MAINTENANCE")
-            typeface = Fonts.label(this@CarActivity); textSize = 16f; letterSpacing = 0.06f
+            typeface = Fonts.label(this@CarActivity); setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f); letterSpacing = 0.06f   // taille fixe : ne suit pas « Taille du texte »
             gravity = Gravity.CENTER
             setTextColor(col(R.color.accent))
             background = getDrawable(R.drawable.bg_button)
@@ -154,7 +156,7 @@ class CarActivity : Activity() {
         bar.addView(rightBtns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54), Gravity.END or Gravity.CENTER_VERTICAL))
         rightBtns.addView(TextView(this).apply {
             text = tr("PLEIN EFFECTUÉ", "FILL-UP DONE")
-            typeface = Fonts.label(this@CarActivity); textSize = 18f; letterSpacing = 0.06f
+            typeface = Fonts.label(this@CarActivity); setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18f); letterSpacing = 0.06f   // taille fixe
             gravity = Gravity.CENTER
             setTextColor(Color.BLACK)
             background = getDrawable(R.drawable.bg_accent)
@@ -481,6 +483,9 @@ class CarActivity : Activity() {
             e.liters?.let { values[1].append(toInput(it)) }
             e.price?.let { values[2].append(toInput(it)) }
         }
+        // Nouveau plein : distance mesurée au GPS depuis le plein précédent, à corriger si besoin
+        suggested = false
+        if (e == null) GpsOdo.sinceFill(this)?.takeIf { it >= 1.0 }?.let { values[0].append(Math.round(it).toString()); suggested = true }
         full = e?.full ?: true
         formTitle.text = if (e == null) tr("PLEIN EFFECTUÉ", "FILL-UP DONE") else tr("MODIFIER · ", "EDIT · ") + fmtDate.format(Date(e.time))
         formError.text = ""
@@ -497,6 +502,7 @@ class CarActivity : Activity() {
     private fun key(k: String) {
         val sb = values[active]
         formError.text = ""
+        if (suggested && active == 0) { sb.setLength(0); suggested = false; if (k == "⌫") { renderForm(); return } }
         when (k) {
             "⌫" -> if (sb.isNotEmpty()) sb.setLength(sb.length - 1)
             "," -> if (!sb.contains(",") && sb.length < 6) { if (sb.isEmpty()) sb.append("0"); sb.append(",") }
@@ -542,6 +548,7 @@ class CarActivity : Activity() {
             if (idx >= 0) entries[idx] = e else entries.add(0, e)
         } else {
             entries.add(0, e)
+            GpsOdo.markFill(this)   // la distance GPS du prochain plein part d'ici
         }
         FuelStore.save(this, entries)
         overlay.visibility = View.GONE
