@@ -103,7 +103,7 @@ class CarActivity : Activity() {
             setPadding(dp(8), dp(6), dp(8), dp(6))
         }
 
-        // ----- Barre du haut : retour | logo 206cc + nom au centre | « Plein effectué » -----
+        // ----- Barre du haut : retour, entretien | logo 206cc + nom au centre | « Plein effectué » -----
         val bar = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(70))
         }
@@ -138,7 +138,8 @@ class CarActivity : Activity() {
         })
         bar.addView(logo, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        // À droite : « ENTRETIEN » puis « PLEIN EFFECTUÉ »
+        // « ENTRETIEN » à gauche (après le retour), « PLEIN EFFECTUÉ » à droite : le centre reste
+        // libre pour la silhouette, même avec les traductions longues et le texte en « Grand »
         val rightBtns = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         maintButton = TextView(this).apply {
             text = tr("ENTRETIEN", "MAINTENANCE")
@@ -150,9 +151,9 @@ class CarActivity : Activity() {
             compoundDrawablePadding = dp(8)
             setPadding(dp(18), 0, dp(20), 0)
             setOnClickListener { startActivity(android.content.Intent(this@CarActivity, MaintenanceActivity::class.java)) }
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54)).apply { marginEnd = dp(8) }
         }
-        rightBtns.addView(maintButton)
+        bar.addView(maintButton, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54),
+            Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = dp(64 + 8) })
         bar.addView(rightBtns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54), Gravity.END or Gravity.CENTER_VERTICAL))
         rightBtns.addView(TextView(this).apply {
             text = tr("PLEIN EFFECTUÉ", "FILL-UP DONE")
